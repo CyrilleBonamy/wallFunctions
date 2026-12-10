@@ -33,8 +33,8 @@ FIGURES = os.path.join(HERE, "..", "..", "figures")
 # element height k [m] and eps+ (George 2005, Table 4.1)
 ELEMENT = {"case0": (0.0, 0.0), "case2": (0.38e-3, 9.0),
            "case4": (0.76e-3, 19.0), "case6": (1.52e-3, 44.0)}
-TITLES = {"case0": "smooth wall", "case2": r"$k = 0.38$ mm",
-          "case4": r"$k = 0.76$ mm", "case6": r"$k = 1.52$ mm"}
+TITLES = {"case0": "smooth wall", "case2": r"G1, $h_e = 0.38$ mm",
+          "case4": r"G2, $h_e = 0.76$ mm", "case6": r"G3, $h_e = 1.52$ mm"}
 
 STYLE = {
     "OF-smooth": dict(color="#555555", ls="solid"),

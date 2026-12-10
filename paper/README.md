@@ -23,6 +23,10 @@ Contents
   (not versioned)
 - `studies/sensitivity/plot_study.py`: post-processing of the study
   (`gridSensitivity.pdf`, `roughnessFunction.pdf` and the tables)
+- `studies/george/`: rough-wall boundary layers of George (2005):
+  digitized profiles (`data/`), `run_george.py` (one-dimensional air
+  channels, cases written in `studies/george/cases/`, not versioned) and
+  `plot_george.py` (`georgeProfiles.pdf` and the table of results)
 - `Makefile`: `make` regenerates the analytical figures and builds
   `main.pdf`
 
@@ -39,6 +43,11 @@ python3 paper/figures/plot_channel.py
 cd paper/studies/sensitivity
 python3 run_study.py --work cases --jobs 4
 python3 plot_study.py --work cases
+
+# rough-wall boundary layers of George (2005), 22 short cases
+cd ../george
+python3 run_george.py --work cases --jobs 4
+python3 plot_george.py --work cases
 
 # figures and PDF
 cd ../.. && make
