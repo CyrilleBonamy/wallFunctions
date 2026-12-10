@@ -5,3 +5,6 @@ foamCleanPolyMesh
 
 # Remove time folders
 foamListTimes -rm -time 0: -withZero
+
+rm -r postProcessing
+rm log

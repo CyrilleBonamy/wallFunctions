@@ -36,7 +36,7 @@ boundaryField
     roughWall
     {
         type            knoppkWallFunction;
-	kn              9.9e-3;
+        kn              9.9e-3;
         value           $internalField;
     }
     sides

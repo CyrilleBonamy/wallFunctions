@@ -32,9 +32,8 @@ divSchemes
     div(phi,U)    Gauss limitedLinearV 1;
 // pEqn
     div((nuEff*dev2(T(grad(U))))) Gauss linear;
-// k and EpsilonEqn
+// k and OmegaEqn
     div(phi,k)     Gauss limitedLinear 1;
-    div(phi,epsilon) Gauss limitedLinear 1;
     div(phi,omega) Gauss limitedLinear 1;
 }
 
@@ -45,11 +44,8 @@ laplacianSchemes
     laplacian(nuEff,U) Gauss linear corrected;
 // pEqn
     laplacian((1|A(U)),p) Gauss linear corrected;
-// k and EpsilonEqn 
+// k and OmegaEqn 
     laplacian(DkEff,k) Gauss linear corrected;
-    laplacian(DkEff,beta) Gauss linear corrected;
-    laplacian(DepsilonEff,epsilon) Gauss linear corrected;
-    laplacian(DepsilonEff,beta) Gauss linear corrected;
     laplacian(DomegaEff,omega) Gauss linear corrected;
 }
 
@@ -66,7 +62,6 @@ snGradSchemes
 fluxRequired
 {
     default         no;
-    p_rbgh            ;
 }
 wallDist
 {

@@ -1,1 +1,1 @@
-./testFuhrmanOmegaWallFunction  ./testWilcoxOmegaWallFunction ./testKnoppWallFunctions
+./testFuhrmanOmegaWallFunction  ./testWilcoxOmegaWallFunction ./testKnoppWallFunctions ./testLeeOmegaWallFunction

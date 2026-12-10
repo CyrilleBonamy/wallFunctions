@@ -15,7 +15,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-application     sedFoam;
+application     pimpleFoam;
 
 startFrom       latestTime;
 
@@ -65,7 +65,7 @@ functions
         type            wallShearStress;
         libs            (fieldFunctionObjects);
         
-        patches         (bed);
+        patches         (roughWall);
 
         // Optional (inherited) entries
         executeControl  timeStep;
