@@ -134,8 +134,8 @@ equations and the role of the wall values of $k$ and $\omega$.
 Section~\ref{sec:models} gives the formulations and compares their
 behaviour as functions of $\kplus$. Section~\ref{sec:implementation}
 describes the implementation. Section~\ref{sec:validation} assesses the
-models in a rough open-channel flow, Section~\ref{sec:george} in
-rough-wall boundary layers in air, and Section~\ref{sec:discussion}
+models in a rough open-channel flow and in rough-wall boundary layers in
+air, and Section~\ref{sec:discussion}
 discusses their range of validity. The verification of the
 implementation is given in Appendix~\ref{sec:verification}.
 
@@ -524,7 +524,7 @@ For the Knopp condition, Eqs.~\eqref{eq:omega-knopp} and
 with $\dzero^+ = \dzero\utau/\nu$. In the fully rough regime
 ($\dzero = 0.03\,k_s$) this gives $y_c^+ \approx 0.54\sqrt{\kplus}$:
 $y_c^+ \approx 5.4$ for $\kplus = 100$, $8.0$ for $\kplus = 217$ (the
-channel of Section~\ref{sec:validation}) and $17$ for $\kplus = 10^3$.
+channel of Section~\ref{sec:channel}) and $17$ for $\kplus = 10^3$.
 In the transitional regime the threshold is lower: $y_c^+ \approx 0.8$
 for $\kplus = 10$ and $2.6$ for $\kplus = 30$. Since the Lee rough term
 is smaller, its threshold is obtained numerically and is higher:
@@ -646,13 +646,35 @@ The velocity uses a \code{noSlip} condition and $\nu_t$ a
 \code{calculated} condition.
 
 % ---------------------------------------------------------------------------
-\section{Assessment in a rough open-channel flow}
+\section{Assessment against measurements}
 \label{sec:validation}
 
-\subsection{Configuration}
+The conditions are assessed against two sets of measurements: a fully
+rough open-channel flow of water (Section~\ref{sec:channel}) and
+rough-wall boundary layers in air covering the transitional and fully
+rough regimes (Section~\ref{sec:george}). Both are computed as
+one-dimensional, fully developed flows.
+
+\subsection{Rough open-channel flow}
+\label{sec:channel}
+
+\subsubsection{Configuration}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sketchChannel.pdf}
+  \caption{Rough open-channel case (not to scale). (a) Flume of
+  \citet{Fuhrman2010}: stone bed, theoretical bottom $0.29d$ below the top
+  of the stones, flow depth $h$ and log velocity profile. (b)
+  One-dimensional model: single column of graded cells with cyclic
+  conditions in the streamwise direction, the rough-wall conditions at the
+  bed (first cell centre at $y_1$), a symmetry plane at the free surface and
+  a momentum source that imposes the bulk velocity.}
+  \label{fig:sketch-channel}
+\end{figure}
 
 We consider a fully developed, statistically steady open-channel flow
-over a rough bed, for which measurements of mean velocity and turbulent
+over a rough bed (Fig.~\ref{fig:sketch-channel}), for which measurements of mean velocity and turbulent
 kinetic energy were obtained by \citet{Fuhrman2010} in a 10~m long,
 0.30~m wide tilting flume at the Technical University of Denmark, with a
 water temperature of 20.6--21.0\,$^\circ$C ($\nu = 9.6\times10^{-7}$
@@ -718,7 +740,7 @@ In the first five cases $\nu_t$ uses a \code{calculated} condition.
   \end{tabular}
 \end{table}
 
-\subsection{Results}
+\subsubsection{Results}
 
 The six simulations reach a steady state: between $t = 160$ and
 $200$~s, $\utau$ varies by less than $0.1\,\%$. The bulk velocity is
@@ -819,7 +841,7 @@ and $k$ follows the zero-gradient condition; this raises the r.m.s.\
 difference in $k/u_*^2$ to $0.15$. Further from the wall the $k$ profile
 coincides with those of the fine-grid cases.
 
-\subsection{Sensitivity to the grid and to the roughness}
+\subsubsection{Sensitivity to the grid and to the roughness}
 \label{sec:sensitivity}
 
 The scripts of \code{paper/studies/sensitivity/} generate and run two
@@ -1000,13 +1022,26 @@ $F_3$ for all conditions (Section~\ref{sec:sensitivity}, first series
 repeated with $F_3$): the limiter is not active. The $F_3$ term is
 therefore required with the SST model whenever $k_w = 0$ is imposed.
 
-% ---------------------------------------------------------------------------
-\section{Assessment in rough-wall boundary layers}
+\subsection{Rough-wall boundary layers}
 \label{sec:george}
 
-\subsection{Experiments and non-dimensional quantities}
+\subsubsection{Experiments and non-dimensional quantities}
 
-The open-channel case of Section~\ref{sec:validation} is fully rough and
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/sketchGeorge.pdf}
+  \caption{Rough-wall boundary-layer case (not to scale). (a) Wind tunnel
+  of \citet{George2005}: rough fetch of cylinders downstream of a smooth
+  floor, boundary-layer thickness $\delta$ and measurement station; top
+  view of the staggered pattern (diameter $d$, spacing $D$) and side view
+  of the elements (height $h_e$, displaced origin $\varepsilon$, profile
+  at $x/D = 0.5$). (b) One-dimensional model of depth $h = \delta$, with
+  $k_s$ derived from the measured $\Delta U^+$; only the inner region is
+  compared.}
+  \label{fig:sketch-george}
+\end{figure}
+
+The open-channel case of Section~\ref{sec:channel} is fully rough and
 gives a single value of $\kplus$. To test the conditions in the
 transitional regime and in another fluid, we use the zero-pressure-gradient
 turbulent boundary layers measured by \citet{George2005} in air, in the
@@ -1015,7 +1050,7 @@ $U_e \approx 27$~m/s, $\nu = 1.656\times10^{-5}$~m$^2$/s). The rough wall
 is a 2.44~m long fetch of cylinders of diameter $d = 1.98$~mm and height
 $h_e = 0.38$, $0.76$ or $1.52$~mm, on a square pattern of spacing
 $D = 5.486$~mm, set either along the flow (straight) or at $45^\circ$
-(staggered); $h_e$ denotes the element height, to avoid confusion with the
+(staggered) (Fig.~\ref{fig:sketch-george}); $h_e$ denotes the element height, to avoid confusion with the
 turbulent kinetic energy $k$. The roughness density, frontal area per unit
 wall area, is $\lambda = h_e d/D^2 = 0.025$, $0.05$ and $0.10$. The three
 velocity components were measured by laser-Doppler velocimetry 2.9~m
@@ -1078,10 +1113,10 @@ $\max(3h_e, 50\nu/\utau) \le y - \varepsilon \le 0.2\,\delta$.
   \end{tabular}
 \end{table}
 
-\subsection{Simulations}
+\subsubsection{Simulations}
 
 Each boundary layer is represented by the one-dimensional channel of
-Section~\ref{sec:validation}, in air, with a depth $h = \delta$ and a
+Section~\ref{sec:channel}, in air, with a depth $h = \delta$ and a
 symmetry plane at the top. Only the inner region is compared, where the
 boundary layer and the channel share the same logarithmic layer. The bulk
 velocity imposed by the momentum source is that of a logarithmic profile
@@ -1092,7 +1127,7 @@ that is $19.4$ to $21.2$~m/s. The grids have $y_1^+ \approx 1$ (about
 \code{roughOmegaWallFunction}. The six conditions of
 Table~\ref{tab:results} and the Aupoix condition with the Colebrook
 correlation are run on the rough cases, with the same $k$ conditions and
-coefficients as in Section~\ref{sec:validation}; the smooth case is run
+coefficients as in Section~\ref{sec:channel}; the smooth case is run
 with \code{omegaWallFunction} and \code{nutkWallFunction}. The runs last
 $100\,\delta/\utau$ and $\utau$ is then steady.
 
@@ -1105,7 +1140,7 @@ measurements; comparing $\Delta U^+$ rather than $u^+$ removes this
 difference, which is a property of the smooth-wall model and not of the
 rough-wall conditions.
 
-\subsection{Results}
+\subsubsection{Results}
 
 \begin{table}[ht]
   \centering
@@ -1192,7 +1227,7 @@ assume a fine near-wall grid. For the Knopp and Lee conditions this
 requirement is quantified by Eq.~\eqref{eq:limiter-threshold}: roughness
 is accounted for only if $y_1^+ < y_c^+ \approx 0.54\sqrt{\kplus}$ in the
 fully rough regime (Section~\ref{sec:limiter}).
-Section~\ref{sec:validation} uses $y_1^+ \lesssim 1$, well below
+Section~\ref{sec:channel} uses $y_1^+ \lesssim 1$, well below
 $y_c^+ \approx 8$--$10$. The verification grid (50 cells, first cell
 centre at $2.5\times10^{-4}$~m, $y_1^+ \approx 5$--$6.5$) is below the
 threshold too, but with a smaller margin. Section~\ref{sec:sensitivity}
@@ -1354,7 +1389,7 @@ and with formatting the figures and the associated workflows.
 \label{sec:verification}
 
 The implementation is verified on a one-dimensional rough channel
-(Section~\ref{sec:validation}) with a coarser grid (50 cells, grading 5)
+(Section~\ref{sec:channel}) with a coarser grid (50 cells, grading 5)
 and 100~s of simulated time. At each output time, the wall shear stress
 $\tau_w$ computed by OpenFOAM (\code{wallShearStress} function object)
 gives $\utau = \sqrt{|\tau_w|}$. The wall values of $k$ and $\omega$ are

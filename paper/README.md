@@ -15,6 +15,8 @@ Contents
 - `figures/make_figures.py`: analytical figures (wall values of omega and
   k versus ks+, threshold of the viscous limiter), computed with
   `tutorials/PY/roughWallFunctions.py`
+- `figures/make_sketches.py`: conceptual sketches of the two validation
+  cases (`sketchChannel.pdf`, `sketchGeorge.pdf`)
 - `figures/plot_channel.py`: velocity and k profiles of the rough channel
   tutorials (`roughChannelProfiles.pdf`) and table of converged values
 - `studies/sensitivity/run_study.py`: generates and runs the sensitivity

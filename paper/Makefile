@@ -4,7 +4,7 @@ MAIN = main
 all: figures $(MAIN).pdf
 
 figures:
-	cd figures && python3 make_figures.py
+	cd figures && python3 make_figures.py && python3 make_sketches.py
 
 $(MAIN).pdf: $(MAIN).tex references.bib figures/omegaWall.pdf figures/kWallAndRoughness.pdf
 	pdflatex -interaction=nonstopmode $(MAIN)
