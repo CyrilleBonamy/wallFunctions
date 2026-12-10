@@ -28,42 +28,49 @@ Group
     grpWallFunctions
 
 Description
-    This boundary condition provides a wall function constraint on turbulnce
-    specific dissipation, omega.  The values are computed using:
+    This boundary condition provides a rough-wall function constraint on
+    the specific dissipation rate, omega.  The values are computed using:
 
         \f[
-            \omega = sqrt(\omega_{vis}^2 + \omega_{log}^2)
+            \omega_w = \frac{u_\tau^2}{\nu}\, S_R
         \f]
 
-    where
+    where \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ is the friction
+    velocity and the non-dimensional roughness correction \f$S_R\f$ depends
+    on the roughness Reynolds number \f$k_s^+ = k_s u_\tau / \nu\f$:
 
-    \vartable
-        \omega_{vis} | omega in viscous region
-        \omega_{log} | omega in logarithmic region
-    \endvartable
+        \f[
+            S_R = \left(\frac{k_{r1}}{k_s^+}\right)^2 \quad k_s^+ \le 5
+        \f]
 
-    Model described by Eq.(15) of:
+        \f[
+            S_R = \frac{k_{r2}}{k_s^+}
+                + \left(\left(\frac{k_{r1}}{k_s^+}\right)^2
+                    - \frac{k_{r2}}{k_s^+}\right)
+                  \exp\left(5 - k_s^+\right) \quad k_s^+ > 5
+        \f]
+
+    Reference:
     \verbatim
-        Menter, F., Esch, T.
-        "Elements of Industrial Heat Transfer Prediction"
-        16th Brazilian Congress of Mechanical Engineering (COBEM),
-        Nov. 2001
+        Fuhrman, D.R., et al. (2010)
+        rough-wall formulation for the specific dissipation rate
     \endverbatim
 
 Usage
     \table
-        Property     | Description             | Required    | Default value
-        Cmu          | model coefficient       | no          | 0.09
-        kappa        | Von Karman constant     | no          | 0.41
-        E            | model coefficient       | no          | 9.8
-        beta1        | model coefficient       | no          | 0.075
+        Property | Description                                | Required | Default value
+        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
+        kr1      | empirical coefficient (hydraulically smooth regime) | no  | 200
+        kr2      | empirical coefficient (fully rough regime)    | no       | 100
     \endtable
 
     Example of the boundary condition specification:
     \verbatim
     <patchName>
     {
-        type            omegaWallFunction;
+        type            fuhrmanOmegaWallFunction;
+        kn              9.9e-3;
+        value           uniform 0;
     }
     \endverbatim
 

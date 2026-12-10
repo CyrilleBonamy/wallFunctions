@@ -28,42 +28,54 @@ Group
     grpWallFunctions
 
 Description
-    This boundary condition provides a wall function constraint on turbulnce
-    specific dissipation, omega.  The values are computed using:
+    This boundary condition provides a rough-wall function constraint on
+    the specific dissipation rate, omega.  The values are computed using:
 
         \f[
-            \omega = sqrt(\omega_{vis}^2 + \omega_{log}^2)
+            \omega_w = \min
+            \left(
+                \frac{u_\tau}{\sqrt{C_\mu}\,\kappa\,\tilde{d}_0},
+                \frac{6 \nu}{\beta_1 y^2}
+            \right)
         \f]
 
-    where
+    where the modified hydrodynamic roughness \f$\tilde{d}_0\f$ is evaluated
+    from the equivalent sand-grain roughness \f$k_s\f$ and the roughness
+    Reynolds number \f$k_s^+ = k_s u_\tau / \nu\f$ as:
 
-    \vartable
-        \omega_{vis} | omega in viscous region
-        \omega_{log} | omega in logarithmic region
-    \endvartable
+        \f[
+            \tilde{d}_0 = 0.03 k_s
+                \min\left(1, \left(\frac{k_s^+}{30}\right)^{2/3}\right)
+                \min\left(1, \left(\frac{k_s^+}{45}\right)^{1/4}\right)
+                \min\left(1, \left(\frac{k_s^+}{60}\right)^{1/4}\right)
+        \f]
 
-    Model described by Eq.(15) of:
+    with \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ the friction velocity,
+    \f$y\f$ the distance to the wall, \f$\kappa\f$ the von Karman constant
+    and \f$C_\mu\f$, \f$\beta_1\f$ the model coefficients.
+
+    Reference:
     \verbatim
-        Menter, F., Esch, T.
-        "Elements of Industrial Heat Transfer Prediction"
-        16th Brazilian Congress of Mechanical Engineering (COBEM),
-        Nov. 2001
+        Knopp, T., Eisfeld, B., Calvo, J.B. (2009)
+        "A new extension for k-omega turbulence models to account
+         for wall roughness"
+        International Journal of Heat and Fluid Flow
     \endverbatim
 
 Usage
     \table
-        Property     | Description             | Required    | Default value
-        Cmu          | model coefficient       | no          | 0.09
-        kappa        | Von Karman constant     | no          | 0.41
-        E            | model coefficient       | no          | 9.8
-        beta1        | model coefficient       | no          | 0.075
+        Property | Description                                | Required | Default value
+        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
+        beta1    | model coefficient                           | no       | 0.075
     \endtable
 
     Example of the boundary condition specification:
     \verbatim
     <patchName>
     {
-        type            omegaWallFunction;
+        type            knoppOmegaWallFunction;
+        kn              9.9e-3;
+        value           uniform 0;
     }
     \endverbatim
 

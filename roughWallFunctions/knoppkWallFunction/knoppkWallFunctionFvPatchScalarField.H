@@ -28,42 +28,43 @@ Group
     grpWallFunctions
 
 Description
-    This boundary condition provides a wall function constraint on turbulnce
-    specific dissipation, omega.  The values are computed using:
+    This boundary condition provides a rough-wall function constraint on
+    turbulent kinetic energy, k.  The values are computed using:
 
         \f[
-            \omega = sqrt(\omega_{vis}^2 + \omega_{log}^2)
+            k_w = \min\left(1, \frac{k_s^+}{90}\right)
+                  \frac{u_\tau^2}{\sqrt{C_\mu}}
         \f]
 
     where
 
     \vartable
-        \omega_{vis} | omega in viscous region
-        \omega_{log} | omega in logarithmic region
+        k_s^+  | roughness Reynolds number, \f$k_s u_\tau / \nu\f$
+        u_\tau | friction velocity, \f$\sqrt{(\nu + \nu_t) |\nabla U|}\f$
+        C_\mu  | model coefficient (used for \f$\beta^*\f$), 0.09
     \endvartable
 
-    Model described by Eq.(15) of:
+    Reference:
     \verbatim
-        Menter, F., Esch, T.
-        "Elements of Industrial Heat Transfer Prediction"
-        16th Brazilian Congress of Mechanical Engineering (COBEM),
-        Nov. 2001
+        Knopp, T., Eisfeld, B. (2010)
+        "A new extension for k-omega turbulence models to account
+         for wall roughness"
+        International Journal of Heat and Fluid Flow
     \endverbatim
 
 Usage
     \table
-        Property     | Description             | Required    | Default value
-        Cmu          | model coefficient       | no          | 0.09
-        kappa        | Von Karman constant     | no          | 0.41
-        E            | model coefficient       | no          | 9.8
-        beta1        | model coefficient       | no          | 0.075
+        Property | Description                                | Required | Default value
+        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
     \endtable
 
     Example of the boundary condition specification:
     \verbatim
     <patchName>
     {
-        type            omegaWallFunction;
+        type            knoppkWallFunction;
+        kn              9.9e-3;
+        value           uniform 0;
     }
     \endverbatim
 
