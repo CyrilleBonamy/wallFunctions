@@ -1,5 +1,5 @@
 #Data from Fuhrman (2010) for flow in rough channel :turbulent kinetic energy
-#ustar = 0.0021m/s
+#ustar = 0.021m/s
 #h = 0.062m
 #nu = 9.6e-7 m^2/s
 #kn = 0.0099

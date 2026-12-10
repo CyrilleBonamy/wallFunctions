@@ -45,12 +45,26 @@ caseList = [
         "ls": "dotted",
         "color": "#CC79A7",
     },
+    {
+        "path": "../roughChannel/Aupoix",
+        "time": "latestTime",
+        "label": "Aupoix",
+        "ls": "solid",
+        "color": "#000000",
+    },
+    {
+        "path": "../roughChannel/RoughLog",
+        "time": "latestTime",
+        "label": "RoughLog (y+ ~ 30)",
+        "ls": (0, (5, 1, 1, 1)),
+        "color": "#E69F00",
+    },
 ]
 
 # physical and experimental parameters/data
 ustarExp = 0.021  # experimental friction velocity
 nuF = 9.6e-7  # water kinematic viscosity
-Hwater = 6.7e-2  # water height
+Hwater = 6.2e-2  # water depth, Fuhrman et al. (2010) rough case
 ksExp = 9.9e-3  # Nikuradse equivalent roughness height
 
 # load experimental data
@@ -173,5 +187,8 @@ axKsPlus.grid()
 fig1.tight_layout()
 
 fig2.tight_layout()
+
+fig1.savefig("roughChannel_profiles.pdf")
+fig2.savefig("roughChannel_convergence.pdf")
 
 plt.show()

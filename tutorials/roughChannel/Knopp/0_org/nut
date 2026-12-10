@@ -31,8 +31,7 @@ boundaryField
     }
     top
     {
-        type            calculated;
-        value           uniform 0;
+        type            symmetryPlane;
     }
     roughWall
     {

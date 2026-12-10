@@ -54,8 +54,8 @@ Description
 
 Usage
     \table
-        Property | Description                                | Required | Default value
-        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
+        Property | Description                     | Required | Default value
+        kn       | equivalent sand-grain roughness | no       | 1e-6
     \endtable
 
     Example of the boundary condition specification:

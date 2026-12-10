@@ -13,7 +13,7 @@ tolOm = 1e-4
 
 # equivalent roughness length
 kn = 9.9e-3
-nuF = 1e-6  # water kinematic viscosity
+nuF = 9.6e-7  # water kinematic viscosity
 betaStar = 0.09  # constant of the model
 beta1 = 0.075  # turbulence model closure constant
 kappa = 0.41  # von Karmann constant
@@ -50,8 +50,7 @@ def omegaLee(ustar, y1):
     - y1: distance of the first cell center to nearest wall
     """
     d0 = getD0(ustar)
-    knP = kn * ustar / nuF  # roughness Reynolds number
-    omega = ustar * np.log(1 + y1 / d0) / (np.sqrt(betaStar) * kappa * d0)
+    omega = ustar * np.log(1 + y1 / d0) / (np.sqrt(betaStar) * kappa * y1)
     limiter = 6 * nuF / (beta1 * y1**2)
     omega = np.where(omega < limiter, omega, limiter)
     return omega

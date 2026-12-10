@@ -204,10 +204,11 @@ void leeOmegaWallFunctionFvPatchScalarField::updateCoeffs()
             * min(1, pow(knPlus/45, 0.25))
             * min(1, pow(knPlus/60, 0.25));
 
-        // omega value on face, Lee (2010)
+        // omega value on face, Lee (2018): average over [0, y] of the
+        // rough log-layer solution utau/(sqrt(betaStar) kappa (z + d0))
         newOmegaValues[facei] = min(
-            (utau * Foam::log(1 + y[facei]/d0Tilde)) / (
-                sqrtBetaStar * kappa * (d0Tilde + smallVal)),
+            (utau * Foam::log(1 + y[facei]/(d0Tilde + smallVal))) / (
+                sqrtBetaStar * kappa * y[facei]),
             6 * nuw[facei] / (beta1_ * sqr(y[facei]))
         );
     }

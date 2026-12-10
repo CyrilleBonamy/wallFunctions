@@ -1,5 +1,5 @@
 #Data from Fuhrman (2010) for flow in smooth channel : turbulent kinetic energy
-#ustar = 0.0016m/s
+#ustar = 0.016m/s
 #h = 0.06m
 #nu = 9.6e-7 m^2/s
 #k/ustar^2 z*ustar/nu 

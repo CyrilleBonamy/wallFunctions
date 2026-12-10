@@ -13,7 +13,7 @@ tolOm = 1e-3
 
 # equivalent roughness length
 kn = 9.9e-3
-nuF = 1e-6  # water kinematic viscosity
+nuF = 9.6e-7  # water kinematic viscosity
 betaK = 0.09  # constant of the model
 kappa = 0.41  # von Karmann constant
 

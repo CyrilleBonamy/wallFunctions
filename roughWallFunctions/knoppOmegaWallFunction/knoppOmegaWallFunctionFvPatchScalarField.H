@@ -64,9 +64,9 @@ Description
 
 Usage
     \table
-        Property | Description                                | Required | Default value
-        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
-        beta1    | model coefficient                           | no       | 0.075
+        Property | Description                     | Required | Default value
+        kn       | equivalent sand-grain roughness | no       | 1e-6
+        beta1    | model coefficient               | no       | 0.075
     \endtable
 
     Example of the boundary condition specification:

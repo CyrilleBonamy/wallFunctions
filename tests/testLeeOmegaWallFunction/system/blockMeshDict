@@ -16,7 +16,7 @@ FoamFile
 
 scale 1;
 
-Hz    67e-3;  // water depth
+Hz    62e-3;  // water depth, Fuhrman et al. (2010) rough case
 dx    0.005;  // domain width ix x-direction
 dy    0.005;  // domain width in y-direction, empty
 
@@ -67,7 +67,7 @@ boundary
     }
     top
     {
-        type              wall;
+        type              symmetryPlane;  // rigid lid: free surface
         faces
         (
             (4 5 6 7)

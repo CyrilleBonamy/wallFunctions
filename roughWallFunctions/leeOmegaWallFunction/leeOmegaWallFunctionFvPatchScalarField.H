@@ -35,7 +35,7 @@ Description
             \omega_w = \min
             \left(
                 \frac{u_\tau\, \ln\left(1 + y/\tilde{d}_0\right)}
-                     {\sqrt{C_\mu}\,\kappa\,\tilde{d}_0},
+                     {\sqrt{C_\mu}\,\kappa\,y},
                 \frac{6 \nu}{\beta_1 y^2}
             \right)
         \f]
@@ -51,22 +51,33 @@ Description
                 \min\left(1, \left(\frac{k_s^+}{60}\right)^{1/4}\right)
         \f]
 
-    with \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ the friction velocity,
-    \f$y\f$ the distance to the wall, \f$\kappa\f$ the von Karman constant
-    and \f$C_\mu\f$, \f$\beta_1\f$ the model coefficients.
+    The first term is Eq. (14) of Lee (2018), i.e. the average over
+    \f$[0, y]\f$ of the rough log-layer solution
+    \f$u_\tau/(\sqrt{C_\mu}\kappa(z + \tilde{d}_0))\f$. It tends to the
+    Knopp et al. (2009) wall value when \f$y \to 0\f$. Eq. (15) of the
+    paper prints \f$\tilde{d}_0\f$ instead of \f$y\f$ in its denominator,
+    which is a misprint (it would not reduce to the Knopp value).
+
+    Here \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ is the friction
+    velocity, \f$y\f$ the distance from the wall to the first cell centre,
+    \f$\kappa\f$ the von Karman constant and \f$C_\mu\f$, \f$\beta_1\f$ the
+    model coefficients.
 
     Reference:
     \verbatim
-        Lee (2010)
-        rough-wall formulation, as used in the present implementation
+        Lee, C.-H. (2018)
+        "Rough boundary treatment method for the shear-stress transport
+         k-omega model"
+        Engineering Applications of Computational Fluid Mechanics,
+        12(1), 261-269, doi:10.1080/19942060.2017.1410497
         see also Knopp, T., Eisfeld, B., Calvo, J.B. (2009)
     \endverbatim
 
 Usage
     \table
-        Property | Description                                | Required | Default value
-        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
-        beta1    | model coefficient                           | no       | 0.075
+        Property | Description                     | Required | Default value
+        kn       | equivalent sand-grain roughness | no       | 1e-6
+        beta1    | model coefficient               | no       | 0.075
     \endtable
 
     Example of the boundary condition specification:

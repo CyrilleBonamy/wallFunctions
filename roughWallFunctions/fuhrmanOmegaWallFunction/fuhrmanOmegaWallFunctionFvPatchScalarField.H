@@ -52,16 +52,25 @@ Description
 
     Reference:
     \verbatim
-        Fuhrman, D.R., et al. (2010)
-        rough-wall formulation for the specific dissipation rate
+        Fuhrman, D.R., Dixen, M., Jacobsen, N.G. (2010)
+        "Physically-consistent wall boundary conditions for the k-omega
+         turbulence model", Journal of Hydraulic Research, 48(6), 793-800
+        Wilcox, D.C. (2006) "Turbulence Modeling for CFD", 3rd edition
+
+    kr2 is the rough-wall coefficient Kr: Wilcox (2006) suggests 100 (the
+    default); Fuhrman et al. (2010) use 80 with k = 0 at the wall and 180
+    with a zero-gradient condition on k (kqRWallFunction). Wilcox (2006,
+    p. 208) gives Kr = 60 for the low-Reynolds-number (transitional)
+    version of his k-omega model (see Williams & Fuhrman 2016, Coastal
+    Engineering, doi:10.1016/j.coastaleng.2015.12.002).
     \endverbatim
 
 Usage
     \table
-        Property | Description                                | Required | Default value
-        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
-        kr1      | empirical coefficient (hydraulically smooth regime) | no  | 200
-        kr2      | empirical coefficient (fully rough regime)    | no       | 100
+        Property | Description                     | Required | Default value
+        kn       | equivalent sand-grain roughness | no       | 1e-6
+        kr1      | coefficient, smooth regime      | no       | 200
+        kr2      | coefficient, fully rough regime | no       | 100
     \endtable
 
     Example of the boundary condition specification:

@@ -49,14 +49,16 @@ Description
 
     Reference:
     \verbatim
-        Wilcox, D.C. (2006)
-        "Turbulence Modeling for CFD", 3rd edition, DCW Industries
+        Wilcox, D.C. (1998)
+        "Turbulence Modeling for CFD", 2nd edition, DCW Industries
+        (see Eq. 7 of Knopp et al. 2009, IJHFF 30(1), 54-65; modified in
+        the 3rd edition, 2006, see fuhrmanOmegaWallFunction)
     \endverbatim
 
 Usage
     \table
-        Property | Description                                | Required | Default value
-        kn       | Nikuradse-equivalent sand-grain roughness height | no   | 1e-6
+        Property | Description                     | Required | Default value
+        kn       | equivalent sand-grain roughness | no       | 1e-6
     \endtable
 
     Example of the boundary condition specification:

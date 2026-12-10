@@ -14,7 +14,7 @@ plt.rcParams["font.size"] = 12
 
 # equivalent roughness length
 kn = 9.9e-3
-nuF = 1e-6  # water kinematic viscosity
+nuF = 9.6e-7  # water kinematic viscosity
 betaStar = 0.09  # constant of the model
 beta1 = 0.075  # constant of the model
 kappa = 0.41  # von Karmann constant
@@ -51,7 +51,6 @@ def omegaKnopp(ustar, y1):
     - y1: distance of the first cell center to nearest wall
     """
     d0 = getD0(ustar)
-    knP = kn * ustar / nuF  # roughness Reynolds number
     omega = ustar / (np.sqrt(betaStar) * kappa * d0)
     limiter = 6 * nuF / (beta1 * y1**2)
     omega = np.where(omega < limiter, omega, limiter)

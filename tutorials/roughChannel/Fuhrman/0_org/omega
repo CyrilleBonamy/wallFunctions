@@ -31,12 +31,13 @@ boundaryField
     }
     top
     {
-        type            zeroGradient;
+        type            symmetryPlane;
     }
     roughWall
     {
         type            fuhrmanOmegaWallFunction;
         kn              9.9e-3;
+        kr2             180;    // Fuhrman et al. (2010), with dk/dy = 0 for k
         value           $internalField;
     }
     sides

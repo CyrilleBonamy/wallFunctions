@@ -15,6 +15,10 @@ OpenFOAM boundary condition:
     Knopp/Lee rough-wall omega (with modified hydrodynamic roughness d0)
 - kKnoppEisfeld:
     Knopp (2009) rough-wall k
+- omegaRoughLog:
+    roughOmegaWallFunction, omega in the wall-adjacent cell on coarse grids
+- kAupoix, omegaAupoix:
+    Aupoix (2015) rough-wall k and omega (Nikuradse or Colebrook)
 """
 
 import numpy as np
@@ -150,8 +154,7 @@ def omegaLee(
     - kappa: float, von karman constant
     """
     d0 = getD0(ustar, kn=kn, nuF=nuF)
-    knP = kn * ustar / nuF  # roughness Reynolds number
-    omega = ustar * np.log(1 + y1 / d0) / (np.sqrt(betaStar) * kappa * d0)
+    omega = ustar * np.log(1 + y1 / d0) / (np.sqrt(betaStar) * kappa * y1)
     limiter = 6 * nuF / (beta1 * y1**2)
     omega = np.where(omega < limiter, omega, limiter)
     return omega
@@ -177,6 +180,10 @@ def kKnoppEisfeld(ustar, kn=1e-6, nuF=1e-6, betaStar=0.09):
 
 
 class blendingFunction(ABC):
+    """
+    Base class of the blendings between the viscous and logarithmic
+    values of omega, selected by name with blendingFunction.create(name)
+    """
 
     blend_types = {}
 
@@ -194,9 +201,15 @@ class blendingFunction(ABC):
             raise ValueError("blending function not supported: " + bFuncName)
         return cls.blend_types[bFuncName]()
 
+    @abstractmethod
+    def blendOmega(
+        self, y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
+    ):
+        """omega in the wall-adjacent cell"""
+
 
 @blendingFunction.register_blend_type("max")
-class max(blendingFunction):
+class maxBlending(blendingFunction):
 
     def blendOmega(
         self, y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
@@ -207,7 +220,7 @@ class max(blendingFunction):
 
 
 @blendingFunction.register_blend_type("binomial2")
-class binomial2(blendingFunction):
+class binomial2Blending(blendingFunction):
 
     def __init__(self):
         self.n = 2.0
@@ -221,7 +234,7 @@ class binomial2(blendingFunction):
 
 
 @blendingFunction.register_blend_type("exponential")
-class exponential(blendingFunction):
+class exponentialBlending(blendingFunction):
 
     def blendOmega(
         self, y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
@@ -245,7 +258,7 @@ class exponential(blendingFunction):
 
 
 @blendingFunction.register_blend_type("tanh")
-class tanh(blendingFunction):
+class tanhBlending(blendingFunction):
 
     def blendOmega(
         self, y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
@@ -267,3 +280,69 @@ class tanh(blendingFunction):
         omLog = omegaLog(y1, k, betaStar=betaStar, kappa=kappa)
         w = 0.5 * (1 + np.tanh(np.log(omLog / omVis)))
         return (1 - w) * omVis + w * omLog
+
+
+def omegaRoughLog(
+    k1, y1, kn=1e-6, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41, n=2
+):
+    """
+    omega in the wall-adjacent cell imposed by roughOmegaWallFunction
+    (binomial blending of the viscous and rough logarithmic values)
+    Inputs:
+    - k1: ndarray, turbulent kinetic energy in the wall-adjacent cell
+    - y1: distance of the first cell center to nearest wall
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
+    - beta1: float, closure constant, 0.075
+    - betaStar: float, closure constant, 0.09
+    - kappa: float, von karman constant
+    - n: float, exponent of the binomial blending
+    """
+    uStar = betaStar**0.25 * np.sqrt(k1)  # k-based friction velocity
+    d0 = getD0(uStar, kn=kn, nuF=nuF)
+    omVis = 6 * nuF / (beta1 * y1**2)
+    omLog = np.sqrt(k1) / (betaStar**0.25 * kappa * (y1 + d0))
+    return (omVis**n + omLog**n) ** (1 / n)
+
+
+def kAupoix(ustar, kn=1e-6, nuF=1e-6, betaStar=0.09, correlation="Nikuradse"):
+    """
+    wall value of k, Aupoix (2015), Eqs. (24)-(25)
+    Inputs:
+    - ustar: ndarray, friction velocity in m/s
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
+    - betaStar: float, closure constant, 0.09
+    - correlation: str, "Nikuradse" or "Colebrook"
+    """
+    knP = np.maximum(kn * ustar / nuF, 1e-30)  # roughness Reynolds number
+    if correlation == "Nikuradse":
+        arg = (
+            np.log(knP / 30) / np.log(8) + 0.5 * (1 - np.tanh(knP / 100))
+        ) * np.tanh(knP / 75)
+    else:
+        arg = (
+            np.log(knP / 30) / np.log(10) + 1 - np.tanh(knP / 125)
+        ) * np.tanh(knP / 125)
+    return np.maximum(0, np.tanh(arg)) * ustar**2 / np.sqrt(betaStar)
+
+
+def omegaAupoix(ustar, kn=1e-6, nuF=1e-6, correlation="Nikuradse"):
+    """
+    wall value of omega, Aupoix (2015), Eqs. (24)-(25)
+    Inputs:
+    - ustar: ndarray, friction velocity in m/s
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
+    - correlation: str, "Nikuradse" or "Colebrook"
+    """
+    knP = np.maximum(kn * ustar / nuF, 1e-3)  # roughness Reynolds number
+    if correlation == "Nikuradse":
+        omP = 4e5 / knP**4 / np.tanh(1e4 / (3 * knP**3)) + 70 / knP * (
+            1 - np.exp(-knP / 300)
+        )
+    else:
+        omP = 300 / knP**2 / np.tanh(15 / (4 * knP)) + 191 / knP * (
+            1 - np.exp(-knP / 250)
+        )
+    return omP * ustar**2 / nuF
