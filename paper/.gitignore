@@ -9,3 +9,5 @@
 *.synctex.gz
 main.pdf
 studies/sensitivity/cases/
+studies/george/cases/
+studies/george/*.png

@@ -1,0 +1,23 @@
+# George, J. (2005). Structure of 2-D and 3-D turbulent boundary layers with
+# sparsely distributed roughness elements. PhD thesis, Virginia Tech.
+# Case 4 (k = 0.76 mm, staggered), Fig. 4.6 (x/D = 0.5, z/d = 0, corrected for the displacement eps).
+# Read from the vector data of the figure in the PDF.
+# (y-eps)+   U+
+141.18 9.4015
+157.03 9.6195
+186.4 9.9762
+244.16 10.759
+317.79 11.482
+412.31 12.146
+534.1 12.761
+688.58 13.514
+887.73 14.237
+1142.7 15.069
+1468.5 15.971
+1887.2 16.992
+2327.3 18.072
+2939.1 19.221
+3423 19.994
+3892.8 20.509
+4364.3 20.955
+4831.1 21.104
