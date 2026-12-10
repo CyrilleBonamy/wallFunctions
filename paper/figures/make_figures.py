@@ -139,7 +139,7 @@ def figure_k_d0(ksp):
     ax1.semilogx(ksp, k_aupoix(ksp, "Colebrook"), label="Aupoix (Colebrook)",
                  **STYLE["Aupoix-Cole"])
     ax1.set_xlabel(r"$k_s^+$")
-    ax1.set_ylabel(r"$k_w / u_\tau^2$")
+    ax1.set_ylabel(r"$k_w^+ = k_w / u_\tau^2$")
     ax1.set_title("wall value of $k$", fontsize=10)
     ax1.legend(frameon=False, fontsize=8)
     ax1.grid(color="0.92", lw=0.6)

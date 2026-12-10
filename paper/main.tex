@@ -21,6 +21,7 @@
 
 \newcommand{\kplus}{k_s^+}
 \newcommand{\utau}{u_\tau}
+\newcommand{\utauexp}{u_\tau^{\mathrm{exp}}}
 \newcommand{\dzero}{\tilde{d}_0}
 \newcommand{\code}[1]{\texttt{#1}}
 
@@ -64,7 +65,7 @@ implementation against independent reference functions, and assess the
 models in a one-dimensional rough open-channel flow against
 measurements. In this fully rough case, the Knopp and Lee conditions
 predict the friction velocity within $5\,\%$ and the velocity profile in
-wall units within $0.5\,u_*$. The Wilcox-type condition with the
+wall units, $u^+$, within $0.5$. The Wilcox-type condition with the
 default coefficient $K_r = 100$ overestimates the friction velocity by
 $21\,\%$, while the coefficient $K_r = 180$ proposed by Fuhrman et al.\
 for a zero-gradient $k$ condition reduces the error to $2.4\,\%$. We also show that the viscous bound
@@ -163,17 +164,61 @@ with $\beta^* = C_\mu = 0.09$, $\beta_1 = 0.075$ and $\kappa = 0.41$. The
 boundary conditions described below only depend on these coefficients and
 can be used with any $k$--$\omega$ variant.
 
+\subsection{Notation and non-dimensional quantities}
+\label{sec:notation}
+
+The same notation is used throughout the paper, for the simulations and
+for the measurements.
+\begin{itemize}
+  \item $y$ is the distance to the wall. In the simulations it is counted
+    from the wall of the model; in the measurements, from the reference
+    level that plays this role, i.e.\ the theoretical bottom of a rough
+    bed or the displaced origin $\varepsilon$ of the logarithmic law. The
+    subscript $1$ denotes the centre of the first cell ($y_1$) and the
+    subscript $w$ a wall value ($k_w$, $\omega_w$, $\nu_{t,w}$).
+  \item $h$ is the depth of a channel, which is also the height of the
+    computational domain, and $\delta$ the thickness of a boundary layer.
+  \item $U$ is the mean streamwise velocity, $U_b = h^{-1}\int_0^h U\,dy$
+    the bulk velocity and $U_e$ the free-stream velocity of a boundary
+    layer. $k = \tfrac12(\overline{u'^2} + \overline{v'^2} +
+    \overline{w'^2})$ is the turbulent kinetic energy and $\omega$ its
+    specific dissipation rate.
+  \item $\utau = (\tau_w/\rho)^{1/2}$ is the friction velocity. In the
+    simulations it is computed from the wall shear stress
+    (Section~\ref{sec:implementation}); the measured value is denoted
+    $\utauexp$.
+  \item Wall units are formed with $\utau$ and $\nu$:
+    \begin{equation}
+      \begin{gathered}
+        y^+ = \frac{y\,\utau}{\nu}, \quad
+        u^+ = \frac{U}{\utau}, \quad
+        k^+ = \frac{k}{\utau^2}, \quad
+        \omega^+ = \frac{\omega\,\nu}{\utau^2}, \\
+        \kplus = \frac{k_s\,\utau}{\nu}, \quad
+        h^+ = \frac{h\,\utau}{\nu}, \quad
+        \delta^+ = \frac{\delta\,\utau}{\nu},
+      \end{gathered}
+      \label{eq:wallunits}
+    \end{equation}
+    where $k_s$ is the equivalent sand-grain roughness. Each profile is
+    scaled by its own friction velocity: the measured profiles by
+    $\utauexp$ and the computed profiles by the computed $\utau$.
+\end{itemize}
+
 \subsection{Effect of roughness on the mean velocity profile}
 
-In the logarithmic region over a rough wall, the mean velocity follows
+In the logarithmic region the mean velocity follows
+$u^+ = \kappa^{-1}\ln y^+ + A$. The intercept takes the value $A_s$ over
+a smooth wall and is reduced over a rough wall by the roughness function
+$\Delta U^+ = A_s - A$. Written with $k_s$, the rough-wall profile is
 \begin{equation}
-  \frac{U}{\utau} = \frac{1}{\kappa} \ln\left(\frac{y}{k_s}\right) + B_r(\kplus),
+  u^+ = \frac{1}{\kappa} \ln\left(\frac{y}{k_s}\right) + B_r(\kplus),
   \label{eq:loglaw}
 \end{equation}
 where $B_r$ tends to about $8.5$ in the fully rough regime
-\citep{Nikuradse1933}. Equivalently,
-$U/\utau = \kappa^{-1}\ln(y/y_0)$ with a hydrodynamic roughness length
-$y_0 \simeq k_s/30$. In this regime the flow no longer depends on $\nu$
+\citep{Nikuradse1933}, so that $\Delta U^+ = \kappa^{-1}\ln\kplus + A_s
+- 8.5$. Equivalently, $u^+ = \kappa^{-1}\ln(y/y_0)$ with a hydrodynamic
+roughness length $y_0 \simeq k_s/30$. In this regime the flow no longer depends on $\nu$
 and the viscous sublayer has disappeared.
 
 \subsection{Wall values of $k$ and $\omega$}
@@ -476,8 +521,7 @@ on $k$.
 
 \subsection{Comparison in wall units}
 
-In wall units ($\omega^+ = \omega\nu/\utau^2$, $y^+ = y\utau/\nu$),
-Eqs.~\eqref{eq:sr-wilcox}--\eqref{eq:omega-lee} depend only on $\kplus$
+In wall units (Eq.~\eqref{eq:wallunits}), Eqs.~\eqref{eq:sr-wilcox}--\eqref{eq:omega-lee} depend only on $\kplus$
 and, for the Knopp and Lee conditions, on $y_1^+$.
 Figure~\ref{fig:omegawall} compares the $\omega$ conditions for
 $y_1^+ = 1$ and $y_1^+ = 30$. The Wilcox and Fuhrman functions differ
@@ -681,16 +725,16 @@ water temperature of 20.6--21.0\,$^\circ$C ($\nu = 9.6\times10^{-7}$
 m$^2$/s). The bed was a single layer of stones of median diameter
 $d = 7$~mm, and $k$ was measured from the three velocity components. A
 log fit of the spatially averaged velocity profile over
-$0.5 < y/k_s < 0.2h/k_s$ gives $u_* = 0.021$~m/s, $k_s = 9.9$~mm and a
+$0.5 < y/k_s < 0.2h/k_s$ gives $\utauexp = 0.021$~m/s, $k_s = 9.9$~mm and a
 theoretical bottom $0.29d$ below the top of the stones. The free surface
 being 67~mm above the flume floor, the flow depth from the theoretical
-bottom is $h = 62.0$~mm, with a mean velocity $V = 0.22$~m/s,
-$R = Vh/\nu = 1.4\times10^4$ and $\kplus \approx 200$
-\citep{Fuhrman2010}. The simulations use $H = h = 62$~mm and
-$U_b = V$. (In the smooth case of the same paper, $u_* = 0.016$~m/s,
-$h = 60$~mm and $V = 0.31$~m/s.) The parameters are listed in
+bottom is $h = 62.0$~mm, with a bulk velocity $U_b = 0.22$~m/s,
+$U_b h/\nu = 1.4\times10^4$ and $\kplus \approx 200$
+\citep{Fuhrman2010}. The simulations use the same $h$ and $U_b$. (In the
+smooth case of the same paper, $\utauexp = 0.016$~m/s, $h = 60$~mm and
+$U_b = 0.31$~m/s.) The parameters are listed in
 Table~\ref{tab:channel}. The flow is one-dimensional in the wall-normal
-direction $z$. The domain is a single column of cells with cyclic
+direction $y$. The domain is a single column of cells with cyclic
 conditions in the streamwise direction and \code{empty} conditions in the
 spanwise direction. The mesh is therefore one-dimensional, but the velocity
 field retains two components, so the computation is of the 1D2C type
@@ -725,16 +769,16 @@ In the first five cases $\nu_t$ uses a \code{calculated} condition.
     \toprule
     Quantity & Symbol & Value \\
     \midrule
-    Water depth & $H$ & $6.2\times10^{-2}$ m \\
+    Water depth & $h$ & $6.2\times10^{-2}$ m \\
     Kinematic viscosity & $\nu$ & $9.6\times10^{-7}$ m$^2$/s \\
     Bulk velocity & $U_b$ & $0.22$ m/s \\
-    Bulk Reynolds number & $U_b H/\nu$ & $\approx 1.4\times10^{4}$ \\
+    Bulk Reynolds number & $U_b h/\nu$ & $\approx 1.4\times10^{4}$ \\
     Equivalent sand-grain roughness & $k_s$ & $9.9\times10^{-3}$ m \\
-    Measured friction velocity & $u_*$ & $0.021$ m/s \citep{Fuhrman2010} \\
+    Measured friction velocity & $\utauexp$ & $0.021$ m/s \citep{Fuhrman2010} \\
     Roughness Reynolds number & $\kplus$ & $\approx 217$ (fully rough) \\
-    Number of cells & $N_z$ & 100, grading ratio 30 \\
+    Number of cells & $N_y$ & 100, grading ratio 30 \\
     First cell centre & $y_1$, $y_1^+$ & $3.6\times10^{-5}$ m, 0.75--0.96 \\
-    RoughLog grid & $N_z$, $y_1$ & 16, grading 1.92, $1.4\times10^{-3}$ m \\
+    RoughLog grid & $N_y$, $y_1$ & 16, grading 1.92, $1.4\times10^{-3}$ m \\
     Time step, final time & $\Delta t$, $T$ & $10^{-2}$ s, 200 s \\
     \bottomrule
   \end{tabular}
@@ -749,20 +793,20 @@ given in Table~\ref{tab:results}. The profiles are compared with the
 measurements in Fig.~\ref{fig:channel}. Velocity and $k$ are scaled by
 the friction velocity of each simulation, as the measurements are scaled
 by the experimental one. This comparison therefore does not depend on
-the measured value of $u_*$.
+the measured value of $\utauexp$.
 
 \begin{table}[ht]
   \centering
   \caption{Rough open channel: converged friction velocity, relative
-  difference with $u_* = 0.021$~m/s, roughness Reynolds number, first-cell
-  distance, and r.m.s.\ differences with the measured $u/u_*$ (25 points)
-  and $k/u_*^2$ (13 points). First row: measured values of
-  \citet{Fuhrman2010}, with $\kplus = u_* k_s/\nu$.}
+  difference with $\utauexp = 0.021$~m/s, roughness Reynolds number,
+  first-cell distance, and r.m.s.\ differences with the measured $u^+$
+  (25 points) and $k^+$ (13 points). First row: measured values of
+  \citet{Fuhrman2010}, with $\kplus = \utauexp k_s/\nu$.}
   \label{tab:results}
   \begin{tabular}{lcccccc}
     \toprule
-    Condition & $\utau$ (m/s) & $\utau/u_* - 1$ & $\kplus$ & $y_1^+$
-      & r.m.s.\ $\Delta(u/u_*)$ & r.m.s.\ $\Delta(k/u_*^2)$ \\
+    Condition & $\utau$ (m/s) & $\utau/\utauexp - 1$ & $\kplus$ & $y_1^+$
+      & r.m.s.\ $\Delta u^+$ & r.m.s.\ $\Delta k^+$ \\
     \midrule
     Experiment & 0.021 & -- & 217 & -- & -- & -- \\
     \midrule
@@ -779,9 +823,9 @@ the measured value of $u_*$.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figures/roughChannelProfiles.pdf}
-  \caption{Rough open channel: mean velocity (left) and turbulent kinetic
-  energy (right) scaled by the friction velocity, against the measurements
-  of \citet{Fuhrman2010}.
+  \caption{Rough open channel: mean velocity $u^+$ (left) and turbulent
+  kinetic energy $k^+$ (right) versus $y/k_s$, against the measurements of
+  \citet{Fuhrman2010}.
   Generated by \code{figures/plot\_channel.py}.}
   \label{fig:channel}
 \end{figure}
@@ -789,18 +833,18 @@ the measured value of $u_*$.
 In the fully rough regime the Wilcox condition reduces to
 $\omega_w = 100\,\utau/k_s$. It overestimates the friction velocity by
 $21\,\%$. In wall units the velocity profile is shifted downwards by
-$\Delta(u/u_*) \approx 2.1$ over the whole depth (Fig.~\ref{fig:channel},
+$\Delta u^+ \approx 2.1$ over the whole depth (Fig.~\ref{fig:channel},
 left). In the logarithmic law, such a shift corresponds to an effective
 roughness $e^{\kappa \times 2.1} \approx 2.4$ times larger than $k_s$: the
 wall value of $\omega$ is too small. This is the deficiency reported by
 \citet{Fuhrman2010} for $K_r = 100$. With their coefficient for a
 zero-gradient $k$ condition, $K_r = 180$, the Fuhrman case gives a
 friction velocity within $2.4\,\%$ of the measured one and a velocity
-profile within $0.7$ in $u/u_*$.
+profile within $0.7$ in $u^+$.
 
 The Knopp and Lee conditions, which have no tuning coefficient, reproduce
-the measured velocity profile to within $0.45$ in $u/u_*$ and give a
-friction velocity within $5\,\%$ of $u_* = 0.021$~m/s. The Lee condition
+the measured velocity profile to within $0.45$ in $u^+$ and give a
+friction velocity within $5\,\%$ of $\utauexp = 0.021$~m/s. The Lee condition
 is slightly closer to the measurements than the Knopp condition. With
 $y_1^+ \approx 0.75$, the first cell centre is much closer to the wall
 than $\dzero^+ \approx 6.2$, and the average of Eq.~\eqref{eq:omega-lee}
@@ -808,7 +852,7 @@ differs little from the wall value of Eq.~\eqref{eq:omega-knopp}. Larger
 differences between the two conditions are expected on coarser grids.
 
 The Aupoix condition (Nikuradse) overestimates the friction velocity by
-$4.4\,\%$, with a velocity profile within $0.85$ in $u/u_*$. Its wall
+$4.4\,\%$, with a velocity profile within $0.85$ in $u^+$. Its wall
 value of $\omega$ in the fully rough regime, $190\,\utau/k_s$, is close to
 that of the Fuhrman condition ($180\,\utau/k_s$), but it also imposes a
 finite wall value $k_w \approx 2.5\,\utau^2$ at $\kplus = 226$, which
@@ -817,7 +861,7 @@ condition for a boundary layer with $\kappa = 0.40$; the remaining
 difference is of the order of the spread between the roughness
 correlations.
 
-All conditions give similar profiles of $k/u_*^2$, within about $3\,\%$
+All conditions give similar profiles of $k^+$, within about $3\,\%$
 of the measurements away from the wall, with a near-wall plateau close to the equilibrium value
 $1/\sqrt{\beta^*} \approx 3.3$. The scaled $k$ profile is thus mostly
 controlled by the turbulence model. The roughness condition sets the
@@ -834,11 +878,11 @@ range of $\kplus$.
 
 On the coarse grid, the RoughLog case gives a friction velocity within
 $0.2\,\%$ of the measured one and a velocity profile within $0.6$ in
-$u/u_*$, with 16 cells instead of 100. The turbulent kinetic energy is
+$u^+$, with 16 cells instead of 100. The turbulent kinetic energy is
 overestimated in the first cell (Fig.~\ref{fig:channel}, right), where
 the wall function imposes the production of Eq.~\eqref{eq:omega-roughlog}
 and $k$ follows the zero-gradient condition; this raises the r.m.s.\
-difference in $k/u_*^2$ to $0.15$. Further from the wall the $k$ profile
+difference in $k^+$ to $0.15$. Further from the wall the $k$ profile
 coincides with those of the fine-grid cases.
 
 \subsubsection{Sensitivity to the grid and to the roughness}
@@ -848,7 +892,7 @@ The scripts of \code{paper/studies/sensitivity/} generate and run two
 series of the channel case of Table~\ref{tab:channel}, with the same
 depth and bulk velocity. The grids have a geometric grading (ratio at
 most 1.05 between adjacent cells) set to obtain a target $y_1^+$, based
-on $u_* = 0.021$~m/s. Each series is run with the conditions of the
+on $\utauexp = 0.021$~m/s. Each series is run with the conditions of the
 library and with two standard OpenFOAM settings, \code{omegaWallFunction}
 + \code{kqRWallFunction} with either \code{nutkWallFunction} (smooth,
 ``OF-smooth'') or \code{nutkRoughWallFunction} with $C_s = 0.5$ or
@@ -885,7 +929,7 @@ $\utau$ by Eq.~\eqref{eq:utau}, whose two-point gradient underestimates
 the wall shear stress when the first cell is not in the linear part of
 the profile, and from the wall value of $\omega$, which is not designed
 for a first cell in the logarithmic layer. The velocity profile remains
-within $0.9$ in $u/u_*$ up to $y_1^+ \approx 20$.
+within $0.9$ in $u^+$ up to $y_1^+ \approx 20$.
 
 {\sloppy The standard OpenFOAM treatment behaves in the opposite way. For
 $y_1^+ \lesssim 3$, \code{nutkRoughWallFunction} returns $\nu_{t,w} = 0$
@@ -905,7 +949,7 @@ the viscous bound and the wall functions are between their two branches.
   \includegraphics[width=\textwidth]{figures/gridSensitivity.pdf}
   \caption{Rough open channel ($k_s = 9.9$~mm): relative error on the
   friction velocity (left) and r.m.s.\ difference with the measured
-  $u/u_*$ (right) as a function of the first-cell distance. Diverged
+  $u^+$ (right) as a function of the first-cell distance. Diverged
   cases are omitted. Generated by
   \code{paper/studies/sensitivity/plot\_study.py}.}
   \label{fig:grid}
@@ -917,8 +961,8 @@ from about 2 to 220. The low-Reynolds-number conditions are run with
 $y_1^+ \approx 1$ and the wall functions with a target $y_1^+ \approx 30$
 (16.6 to 32 in practice, since the actual $\utau$ is lower than the target
 for small $k_s$). The roughness function $\Delta U^+ = A_s - A$ is
-obtained from a fit of $u^+ = \kappa^{-1}\ln z^+ + A$ over
-$0.03 \le z/H \le 0.2$, with $A_s = 5.48$ given by the smooth case at
+obtained from a fit of $u^+ = \kappa^{-1}\ln y^+ + A$ over
+$0.03 \le y/h \le 0.2$, with $A_s = 5.48$ given by the smooth case at
 $y_1^+ \approx 0.5$. Fig.~\ref{fig:roughness} compares it with the
 Colebrook function $\kappa^{-1}\ln(1 + 0.3\kplus)$ and the fully rough
 law of Nikuradse. In the fully rough regime ($\kplus \approx 210$--$260$), the Wilcox
@@ -969,7 +1013,7 @@ the Fuhrman condition is also run with $K_r = 80$, the value of
   \caption{Rough open channel ($k_s = 9.9$~mm, $y_1^+ \approx 1$):
   relative error on the friction velocity for each combination of $\omega$
   and $k$ wall conditions, and, in brackets, the r.m.s.\ difference with
-  the measured $u/u_*$. Fuhrman: $K_r = 180$ or $80$. The last column
+  the measured $u^+$. Fuhrman: $K_r = 180$ or $80$. The last column
   gives $\Delta U^+$ minus the Colebrook value $\Delta U^+_{\mathrm{C}}$
   for $k_s = 1.5$~mm ($\kplus \approx 20$--$23$) with
   the zero-gradient condition, or with $k_w = 0$ and $F_3$ for
@@ -979,7 +1023,7 @@ the Fuhrman condition is also run with $K_r = 80$, the value of
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lcccccc}
     \toprule
-    & \multicolumn{5}{c}{$\utau/u_* - 1$ (\%) and r.m.s.\ $\Delta(u/u_*)$, $k_s = 9.9$~mm} & \\
+    & \multicolumn{5}{c}{$\utau/\utauexp - 1$ (\%) and r.m.s.\ $\Delta u^+$, $k_s = 9.9$~mm} & \\
     \cmidrule(lr){2-6}
     $\omega$ condition & zero grad. & $k_w = 0$ & $k_w = 0$ + $F_3$
       & Knopp $k_w$ & Aupoix $k_w$ & $\Delta U^+ - \Delta U^+_{\mathrm{C}}$ \\
@@ -1057,31 +1101,17 @@ velocity components were measured by laser-Doppler velocimetry 2.9~m
 from the test-section entrance. We use the three staggered cases and the
 smooth-wall case (Table~\ref{tab:george}).
 
-The quantities are made non-dimensional as follows.
-\begin{itemize}
-  \item $y$ is the distance to the wall and $\delta$ the boundary-layer
-    thickness. For the rough walls, $y$ is counted in the measurements from
-    the base of the elements and shifted by the displacement of the origin
-    $\varepsilon$ obtained by \citet{George2005} with the log-law fit; in
-    the simulations $y$ is counted from the wall of the model, which
-    plays the role of the displaced origin.
-  \item The friction velocity $\utau$ is obtained in the experiments from
-    the plateau of the Reynolds shear stress,
-    $\utau = (-\overline{u'v'})_{\max}^{1/2}$, and in the simulations from
-    the wall shear stress, $\utau = (\tau_w/\rho)^{1/2}$.
-  \item The wall units are $y^+ = (y - \varepsilon)\utau/\nu$ (measurements)
-    or $y^+ = y\,\utau/\nu$ (simulations), $u^+ = U/\utau$ for the mean
-    streamwise velocity $U$, and $k/\utau^2$ for the turbulent kinetic
-    energy $k = \tfrac12(\overline{u'^2} + \overline{v'^2} +
-    \overline{w'^2})$. The Reynolds number is $\delta^+ = \delta\utau/\nu$.
-  \item The roughness function is the downward shift of the logarithmic
-    profile, $u^+ = \kappa^{-1}\ln y^+ + C - \Delta U^+$, with $\kappa = 0.40$
-    and $C = 5.1$ in \citet{George2005}.
-\end{itemize}
+The notation is that of Section~\ref{sec:notation}. In the measurements,
+$y$ is counted from the displaced origin $\varepsilon$ (above the base of
+the elements) obtained by \citet{George2005} with a log-law fit, and the
+friction velocity is obtained from the plateau of the Reynolds shear
+stress, $\utauexp = (-\overline{u'v'})_{\max}^{1/2}$. The roughness function
+$\Delta U^+$ is obtained with $\kappa = 0.40$ and $A_s = 5.1$.
 \citet{George2005} does not give an equivalent sand-grain roughness. We
 define it with the fully rough law of \citet{Nikuradse1933} written with
-the same constants, $u^+ = \kappa^{-1}\ln(y/k_s) + 8.5$, that is
-$\kplus = \exp[\kappa(\Delta U^+ + 8.5 - C)]$. This gives $\kplus = 24$,
+the same constants, $\Delta U^+ = \kappa^{-1}\ln\kplus + A_s - 8.5$
+(Section~\ref{sec:background}), that is
+$\kplus = \exp[\kappa(\Delta U^+ + 8.5 - A_s)]$. This gives $\kplus = 24$,
 $100$ and $281$, i.e.\ $k_s/h_e = 0.93$, $1.67$ and $2.16$. The measured
 profiles were digitized from the vector data of Figs.~4.6 and 4.24 of
 \citet{George2005}. They are local profiles, $x/D = 0.5$ behind an element
@@ -1089,20 +1119,20 @@ on its centreline, whereas the simulations give spatially averaged
 quantities. \citet{George2005} found that the effect of the position
 relative to the elements is confined below about $3h_e$. The comparison is
 therefore restricted to the inner region
-$\max(3h_e, 50\nu/\utau) \le y - \varepsilon \le 0.2\,\delta$.
+$\max(3h_e, 50\nu/\utauexp) \le y \le 0.2\,\delta$.
 
 \begin{table}[ht]
   \centering
   \caption{Boundary layers of \citet{George2005} (Table 4.1) used in
   Section~\ref{sec:george}: element height $h_e$, roughness density
-  $\lambda$, boundary-layer thickness $\delta$, friction velocity $\utau$,
+  $\lambda$, boundary-layer thickness $\delta$, friction velocity $\utauexp$,
   Reynolds number $\delta^+$, roughness function $\Delta U^+$
   and equivalent sand-grain roughness Reynolds number $\kplus$ derived from
   $\Delta U^+$ (Nikuradse fully rough law).}
   \label{tab:george}
   \begin{tabular}{lccccccc}
     \toprule
-    Case & $h_e$ (mm) & $\lambda$ & $\delta$ (mm) & $\utau$ (m/s)
+    Case & $h_e$ (mm) & $\lambda$ & $\delta$ (mm) & $\utauexp$ (m/s)
       & $\delta^+$ & $\Delta U^+$ & $\kplus$ \\
     \midrule
     Smooth & -- & -- & 39.0 & 0.966 & 2275 & 0 & -- \\
@@ -1120,8 +1150,8 @@ Section~\ref{sec:channel}, in air, with a depth $h = \delta$ and a
 symmetry plane at the top. Only the inner region is compared, where the
 boundary layer and the channel share the same logarithmic layer. The bulk
 velocity imposed by the momentum source is that of a logarithmic profile
-over the depth with the measured $\utau$ and $\Delta U^+$,
-$U_b = \utau[\kappa^{-1}\ln\delta^+ + C - \Delta U^+ - \kappa^{-1}]$,
+over the depth with the measured $\utauexp$ and $\Delta U^+$,
+$U_b = \utauexp[\kappa^{-1}\ln\delta^+ + A_s - \Delta U^+ - \kappa^{-1}]$,
 that is $19.4$ to $21.2$~m/s. The grids have $y_1^+ \approx 1$ (about
 100 cells, expansion ratio at most 1.05), and $y_1^+ \approx 30$ for
 \code{roughOmegaWallFunction}. The six conditions of
@@ -1135,7 +1165,7 @@ The roughness function of a simulation is obtained, as for the
 measurements, from the intercept $A = \langle u^+ - \kappa^{-1}\ln y^+
 \rangle$ averaged over the inner region:
 $\Delta U^+ = A_s - A$, where $A_s = 5.86$ is the intercept of the smooth
-simulation. The model intercept is larger than $C = 5.1$ of the
+simulation. The model intercept is larger than $A_s = 5.1$ of the
 measurements; comparing $\Delta U^+$ rather than $u^+$ removes this
 difference, which is a property of the smooth-wall model and not of the
 rough-wall conditions.
@@ -1148,7 +1178,7 @@ rough-wall conditions.
   difference between the computed and measured friction velocity, and
   difference between the computed and measured roughness function,
   $\Delta U^+ - \Delta U^+_{\mathrm{exp}}$. The smooth case gives
-  $\utau/\utau^{\mathrm{exp}} - 1 = -3.2\,\%$.}
+  $\utau/\utauexp - 1 = -3.2\,\%$.}
   \label{tab:george-results}
   \begin{tabular}{lcccccc}
     \toprule
@@ -1174,7 +1204,7 @@ rough-wall conditions.
   \centering
   \includegraphics[width=\textwidth]{figures/georgeProfiles.pdf}
   \caption{Boundary layers of \citet{George2005}: mean velocity $u^+$
-  versus $y^+$ (top) and turbulent kinetic energy $k/\utau^2$ versus
+  versus $y^+$ (top) and turbulent kinetic energy $k^+$ versus
   $y/\delta$ (bottom), for the smooth wall and the three staggered rough
   walls. Symbols: measurements at $x/D = 0.5$ on the element centreline,
   with $y$ counted from the displaced origin; lines: simulations, each
@@ -1200,17 +1230,17 @@ coarse-grid \code{roughOmegaWallFunction} stays within $1$ of the measured
 $\Delta U^+$ in all cases.
 
 These differences depend on the definition of $k_s$. With the constant
-$8.5 - C = 3.0$ often used instead of $3.4$, $k_s$ is $15\,\%$ smaller and
+$8.5 - A_s = 3.0$ often used instead of $3.4$, $k_s$ is $15\,\%$ smaller and
 all the computed $\Delta U^+$ decrease by about $0.4$, which does not
 change the ranking of the conditions.
 
 The turbulent kinetic energy does not discriminate between the
-conditions. Above $3h_e$ they all give $k/\utau^2 \approx 3.2$, close
+conditions. Above $3h_e$ they all give $k^+ \approx 3.2$, close
 to $1/\sqrt{\beta^*} = 3.3$, whereas the measured value is about $4.5$
 in the rough and in the smooth cases alike. In the logarithmic layer the
-$k$--$\omega$ model gives $k/\utau^2 = 1/\sqrt{\beta^*}$ by
+$k$--$\omega$ model gives $k^+ = 1/\sqrt{\beta^*}$ by
 construction; the difference is therefore a property of the model and
-not of the wall conditions. The measured peak of $k/\utau^2$,
+not of the wall conditions. The measured peak of $k^+$,
 between $6$ and $8$ near the top of the elements, is local and outside
 the scope of a wall condition.
 

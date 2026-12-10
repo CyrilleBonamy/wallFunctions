@@ -149,7 +149,7 @@ def main():
         ax_u.set_xlabel(r"$y^+$")
         ax_k.set_xlabel(r"$y/\delta$")
     axes[0, 0].set_ylabel(r"$u^+$")
-    axes[1, 0].set_ylabel(r"$k/u_\tau^2$")
+    axes[1, 0].set_ylabel(r"$k^+$")
     axes[0, 0].set_ylim(0, 30)
     axes[1, 0].set_ylim(0, 9)
     handles, labels = [], []

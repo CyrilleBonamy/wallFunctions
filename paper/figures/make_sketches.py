@@ -131,7 +131,8 @@ def channel():
             color=FLOW, lw=0.8)
     log_profile(ax, 0.32, bottom, top, 0.55)
     ax.text(0.95, 0.5 * (bottom + top) + 0.12,
-            r"$V = 0.22$ m/s" "\n" r"$u_* = 0.021$ m/s", color=FLOW)
+            r"$U_b = 0.22$ m/s" "\n" r"$u_\tau^{\mathrm{exp}} = 0.021$ m/s",
+            color=FLOW)
     dimension(ax, 0.16, bottom, top, r"$h = 62$ mm")
     arrow(ax, 1.22, crest + 0.12, 1.22, crest, ms=4)
     ax.text(1.22, crest + 0.13, r"stones $d = 7$ mm" "\n"
@@ -151,10 +152,10 @@ def channel():
                  wall_note=r"rough wall: $k_w$, $\omega_w(k_s^+)$, "
                            r"$\nu_{t,w}$", force="")
     log_profile(ax, 0.95, 0.0, 0.67, 0.3)
-    ax.text(1.28, 0.42, r"$U_b = V$" "\n(meanVelocity-\nForce)",
+    ax.text(1.28, 0.42, r"$U_b$ imposed" "\n(meanVelocity-\nForce)",
             fontsize=7, color=FLOW)
     dimension(ax, 0.12, 0.0, 0.67, r"$h$")
-    ax.text(0.38, -0.2, r"$z$ only: $U(z)$, $k(z)$, $\omega(z)$",
+    ax.text(0.38, -0.2, r"$y$ only: $U(y)$, $k(y)$, $\omega(y)$",
             ha="center", va="top")
     ax.set_xlim(-0.05, 1.65)
     ax.set_ylim(-0.25, 0.95)
@@ -256,11 +257,12 @@ def george():
     model_column(ax, 0.3, 0.16, 0.0, 0.67, top_note="",
                  wall_note=r"rough wall, $k_s$ from $\Delta U^+$")
     log_profile(ax, 0.95, 0.0, 0.67, 0.3)
-    ax.text(1.28, 0.42, r"$U_b$ from" "\n" r"$u_\tau$, $\Delta U^+$",
+    ax.text(1.28, 0.42,
+            r"$U_b$ from" "\n" r"$u_\tau^{\mathrm{exp}}$, $\Delta U^+$",
             fontsize=7, color=FLOW)
     dimension(ax, 0.12, 0.0, 0.67, r"$h = \delta$")
     ax.text(0.38, -0.2, "inner region compared:\n"
-            r"$3h_e \leq y - \varepsilon \leq 0.2\,\delta$",
+            r"$3h_e \leq y \leq 0.2\,\delta$",
             ha="center", va="top")
     ax.set_xlim(-0.1, 1.65)
     ax.set_ylim(-0.4, 0.95)

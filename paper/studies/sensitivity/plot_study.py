@@ -136,9 +136,9 @@ def grid_study(work):
         ax2.semilogx(y1p, rms, **style)
     ax1.axhline(0, color="0.6", lw=0.8)
     ax1.set_xlabel(r"$y_1^+$")
-    ax1.set_ylabel(r"$u_\tau/u_* - 1$ (%)")
+    ax1.set_ylabel(r"$u_\tau/u_\tau^{\mathrm{exp}} - 1$ (%)")
     ax2.set_xlabel(r"$y_1^+$")
-    ax2.set_ylabel(r"r.m.s. $\Delta(u/u_*)$")
+    ax2.set_ylabel(r"r.m.s. $\Delta u^+$")
     for ax in (ax1, ax2):
         ax.grid(which="major", color="0.92", lw=0.6)
     handles, labels = ax1.get_legend_handles_labels()

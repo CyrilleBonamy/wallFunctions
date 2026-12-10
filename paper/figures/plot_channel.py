@@ -90,9 +90,9 @@ def main():
               label="Fuhrman et al. (2010)")
     ax_u.scatter(u_dat, zu_dat, **mk)
     ax_k.scatter(k_dat, zk_dat, **mk)
-    ax_u.set_xlabel(r"$u/u_*$")
-    ax_u.set_ylabel(r"$z/k_s$")
-    ax_k.set_xlabel(r"$k/u_*^2$")
+    ax_u.set_xlabel(r"$u^+$")
+    ax_u.set_ylabel(r"$y/k_s$")
+    ax_k.set_xlabel(r"$k^+$")
     ax_k.set_yscale("log")
     for ax in (ax_u, ax_k):
         ax.set_ylim(1e-2, H / KS)
