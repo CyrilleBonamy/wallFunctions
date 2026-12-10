@@ -665,7 +665,10 @@ $h = 60$~mm and $V = 0.31$~m/s.) The parameters are listed in
 Table~\ref{tab:channel}. The flow is one-dimensional in the wall-normal
 direction $z$. The domain is a single column of cells with cyclic
 conditions in the streamwise direction and \code{empty} conditions in the
-spanwise direction. The bed is a rough wall. The free surface is treated as a rigid
+spanwise direction. The mesh is therefore one-dimensional, but the velocity
+field retains two components, so the computation is of the 1D2C type
+(one-dimensional mesh, two-component flow).
+The bed is a rough wall. The free surface is treated as a rigid
 lid, with a symmetry-plane condition (zero shear stress and zero normal
 velocity). The flow is driven by the \code{meanVelocityForce} source
 term, which adjusts a uniform pressure gradient to keep the bulk velocity
@@ -719,7 +722,7 @@ given in Table~\ref{tab:results}. The profiles are compared with the
 measurements in Fig.~\ref{fig:channel}. Velocity and $k$ are scaled by
 the friction velocity of each simulation, as the measurements are scaled
 by the experimental one. This comparison therefore does not depend on
-the value of $u_*$ inferred above.
+the measured value of $u_*$.
 
 \begin{table}[ht]
   \centering
