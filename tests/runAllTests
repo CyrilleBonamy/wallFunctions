@@ -12,14 +12,16 @@ echo "run tests"
 for path in $pathTests
 do
     nTests=$(( nTests + 1 ))
-    echo "\npath: " $path
+    echo ""
+    echo "path: " $path
     cd $path
     ./Allrun > /dev/null 2>&1
-    python test.py
+    allrunStatus=$?
 
+    python test.py
     resTest=$?
 
-    if test "$resTest" -ne 0
+    if test "$resTest" -ne 0 || test "$allrunStatus" -ne 0
     then
         echo 'test failed'
         failedTests=$(( failedTests + 1 ))
@@ -31,10 +33,17 @@ do
     cd $basePath
 done
 
+echo ""
 if test "$failedTests" -ne 0
 then
     echo 'warning! Some tests failed'
 fi
 
-echo '\nnumber of tests tried :' $nTests
-echo 'number of tests failed :' $failedTests
+echo "number of tests tried :" $nTests
+echo "number of tests failed :" $failedTests
+
+if test "$failedTests" -ne 0
+then
+    exit 1
+fi
+exit 0
