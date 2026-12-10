@@ -1,4 +1,21 @@
-""" """
+"""
+Reference implementations of the rough-wall boundary conditions provided by
+the roughWallFunctions library.
+
+Each function reproduces the wall value imposed by the corresponding
+OpenFOAM boundary condition:
+
+- omegaVis / omegaLog / blending functions:
+    smooth transitions between the viscous and logarithmic omega solutions
+- omegaFuhrman:
+    Fuhrman (2010) rough-wall omega
+- omegaWilcox:
+    Wilcox (2006) rough-wall omega
+- omegaLee:
+    Knopp/Lee rough-wall omega (with modified hydrodynamic roughness d0)
+- kKnoppEisfeld:
+    Knopp (2009) rough-wall k
+"""
 
 import numpy as np
 from abc import ABC, abstractmethod
@@ -42,7 +59,7 @@ def omegaSmooth(
     """
     F = blendingFunction.create(blending)
     omega = F.blendOmega(
-        y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
+        y1, k, nuF=nuF, beta1=beta1, betaStar=betaStar, kappa=kappa
     )
     return omega
 
@@ -63,10 +80,12 @@ def SrFuhrman(knP, knLim=5.0):
     return Sr
 
 
-def omegaFuhrman(ustar):
+def omegaFuhrman(ustar, kn=1e-6, nuF=1e-6):
     """
     Inputs:
     - ustar: friction velocity in m/s
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
     """
     knP = kn * ustar / nuF  # roughness Reynolds number
     Sr = SrFuhrman(knP)
@@ -88,22 +107,27 @@ def getSr(knP, knLim=25.0):
     return Sr
 
 
-def omegaWilcox(ustar):
+def omegaWilcox(ustar, kn=1e-6, nuF=1e-6):
     """
     Inputs:
     - ustar: friction velocity in m/s
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
     """
     knP = kn * ustar / nuF  # roughness Reynolds number
-    Sr = SrWilcox(knP)
+    Sr = getSr(knP)
     omega = Sr * ustar**2 / nuF
     return omega
 
 
-def getD0(ustar):
+def getD0(ustar, kn=1e-6, nuF=1e-6):
     """
     corrected hydrodynamical roughness, Cheng-Hsien Lee (2017)
     Inputs:
-    - ustar: ndarray, friction velocity"""
+    - ustar: ndarray, friction velocity
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
+    """
     knP = kn * ustar / nuF  # roughness Reynolds number
     d0 = 0.03 * kn
     d0 *= np.where(knP < 30, (knP / 30) ** (2 / 3), 1)
@@ -112,25 +136,35 @@ def getD0(ustar):
     return d0
 
 
-def omegaLee(ustar, y1):
+def omegaLee(
+    ustar, y1, kn=1e-6, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
+):
     """
     Inputs:
     - ustar: friction velocity in m/s
     - y1: distance of the first cell center to nearest wall
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
+    - beta1: float, closure constant, 0.075
+    - betaStar: float, closure constant, 0.09
+    - kappa: float, von karman constant
     """
-    d0 = getD0(ustar)
+    d0 = getD0(ustar, kn=kn, nuF=nuF)
     knP = kn * ustar / nuF  # roughness Reynolds number
     omega = ustar * np.log(1 + y1 / d0) / (np.sqrt(betaStar) * kappa * d0)
-    limiter = 6 * nuF / (betaStar * y1**2)
+    limiter = 6 * nuF / (beta1 * y1**2)
     omega = np.where(omega < limiter, omega, limiter)
     return omega
 
 
-def kKnoppEisfeld(ustar):
+def kKnoppEisfeld(ustar, kn=1e-6, nuF=1e-6, betaStar=0.09):
     """
     boundary condition for k, from Knopp (2009)
     Inputs:
     - ustar: friction velocity in m/s
+    - kn: float, Nikuradse-equivalent sand-grain roughness height in m
+    - nuF: float, fluid kinematic viscosity
+    - betaStar: float, closure constant, 0.09
     """
     knP = kn * ustar / nuF  # roughness Reynolds number
     # specific turbulent kinetic energy
@@ -189,10 +223,47 @@ class binomial2(blendingFunction):
 @blendingFunction.register_blend_type("exponential")
 class exponential(blendingFunction):
 
-    pass
+    def blendOmega(
+        self, y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
+    ):
+        """
+        smooth exponential blending between the viscous and log solutions
+
+            omega = (1 - w) omega_vis + w omega_log
+
+        with weight based on the ratio of the local solutions:
+
+            w = 1 - exp(-omega_log / omega_vis)
+
+        so that omega -> omega_vis near the wall (omega_log << omega_vis)
+        and omega -> omega_log far from it (omega_log >> omega_vis).
+        """
+        omVis = omegaVis(y1, nuF=nuF, beta1=beta1)
+        omLog = omegaLog(y1, k, betaStar=betaStar, kappa=kappa)
+        w = 1 - np.exp(-omLog / omVis)
+        return (1 - w) * omVis + w * omLog
 
 
 @blendingFunction.register_blend_type("tanh")
 class tanh(blendingFunction):
 
-    pass
+    def blendOmega(
+        self, y1, k, nuF=1e-6, beta1=0.075, betaStar=0.09, kappa=0.41
+    ):
+        """
+        smooth hyperbolic-tangent blending between the viscous and
+        log solutions
+
+            omega = (1 - w) omega_vis + w omega_log
+
+        with the weight a smooth step in log-space:
+
+            w = 1/2 (1 + tanh(ln(omega_log / omega_vis)))
+
+        so that omega -> omega_vis near the wall (omega_log << omega_vis)
+        and omega -> omega_log far from it (omega_log >> omega_vis).
+        """
+        omVis = omegaVis(y1, nuF=nuF, beta1=beta1)
+        omLog = omegaLog(y1, k, betaStar=betaStar, kappa=kappa)
+        w = 0.5 * (1 + np.tanh(np.log(omLog / omVis)))
+        return (1 - w) * omVis + w * omLog
