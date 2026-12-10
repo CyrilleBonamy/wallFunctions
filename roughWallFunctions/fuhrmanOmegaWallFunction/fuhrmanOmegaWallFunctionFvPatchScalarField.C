@@ -37,10 +37,6 @@ License
 namespace Foam
 {
 
-// * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
-
-scalar fuhrmanOmegaWallFunctionFvPatchScalarField::tolerance_ = 1e-5;
-
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
 void fuhrmanOmegaWallFunctionFvPatchScalarField::checkType()
@@ -65,54 +61,6 @@ const
 }
 
 
-void fuhrmanOmegaWallFunctionFvPatchScalarField::setMaster()
-{
-    if (master_ != -1)
-    {
-        return;
-    }
-
-    const volScalarField& omega =
-        static_cast<const volScalarField&>(this->internalField());
-
-    const volScalarField::Boundary& bf = omega.boundaryField();
-
-    label master = -1;
-    forAll(bf, patchi)
-    {
-        if (isA<fuhrmanOmegaWallFunctionFvPatchScalarField>(bf[patchi]))
-        {
-            fuhrmanOmegaWallFunctionFvPatchScalarField& opf = omegaPatch
-            (
-                patchi
-            );
-
-            if (master == -1)
-            {
-                master = patchi;
-            }
-
-            opf.master() = master;
-        }
-    }
-}
-
-
-fuhrmanOmegaWallFunctionFvPatchScalarField&
-fuhrmanOmegaWallFunctionFvPatchScalarField::omegaPatch(const label patchi)
-{
-    const volScalarField& omega =
-        static_cast<const volScalarField&>(this->internalField());
-
-    const volScalarField::Boundary& bf = omega.boundaryField();
-
-    const fuhrmanOmegaWallFunctionFvPatchScalarField& opf =
-        refCast<const fuhrmanOmegaWallFunctionFvPatchScalarField>(bf[patchi]);
-
-    return const_cast<fuhrmanOmegaWallFunctionFvPatchScalarField&>(opf);
-}
-
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 fuhrmanOmegaWallFunctionFvPatchScalarField::
@@ -125,10 +73,7 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     fixedValueFvPatchField<scalar>(p, iF),
     kn_(1e-6),
     kr1_(200e0),
-    kr2_(100e0),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kr2_(100e0)
 {
     checkType();
 }
@@ -146,10 +91,7 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     fixedValueFvPatchField<scalar>(ptf, p, iF, mapper),
     kn_(ptf.kn_),
     kr1_(ptf.kr1_),
-    kr2_(ptf.kr2_),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kr2_(ptf.kr2_)
 {
     checkType();
 }
@@ -166,10 +108,7 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     fixedValueFvPatchField<scalar>(p, iF, dict),
     kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
     kr1_(dict.lookupOrDefault<scalar>("kr1", 200e0)),
-    kr2_(dict.lookupOrDefault<scalar>("kr2", 100e0)),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kr2_(dict.lookupOrDefault<scalar>("kr2", 100e0))
 {
     checkType();
 
@@ -198,31 +137,13 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     fixedValueFvPatchField<scalar>(owfpsf, iF),
     kn_(owfpsf.kn_),
     kr1_(owfpsf.kr1_),
-    kr2_(owfpsf.kr2_),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kr2_(owfpsf.kr2_)
 {
     checkType();
 }
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
-
-scalarField& fuhrmanOmegaWallFunctionFvPatchScalarField::omega(bool init)
-{
-    if (patch().index() == master_)
-    {
-        if (init)
-        {
-            omega_ = 0.0;
-        }
-
-        return omega_;
-    }
-
-    return omegaPatch(master_).omega(init);
-}
 
 
 void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
@@ -241,19 +162,14 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
         )
     );
 
-    setMaster();
-
     scalarField newOmegaValues(this->patchInternalField());
 
     const label patchi = patch().index();
-
-    const tmp<volScalarField> tk = turbModel.k();
 
     const tmp<scalarField> tnuw = turbModel.nu(patchi);
     const scalarField& nuw = tnuw();
 
     const tmp<scalarField> tnutw = turbModel.nut(patchi);
-    const tmp<volScalarField> tnut = turbModel.nut();
     const scalarField& nutw = tnutw();
 
     const fvPatchVectorField& Uw = turbModel.U().boundaryField()[patchi];

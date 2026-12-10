@@ -59,51 +59,6 @@ const
 }
 
 
-void wilcoxOmegaWallFunctionFvPatchScalarField::setMaster()
-{
-    if (master_ != -1)
-    {
-        return;
-    }
-
-    const volScalarField& omega =
-        static_cast<const volScalarField&>(this->internalField());
-
-    const volScalarField::Boundary& bf = omega.boundaryField();
-
-    label master = -1;
-    forAll(bf, patchi)
-    {
-        if (isA<wilcoxOmegaWallFunctionFvPatchScalarField>(bf[patchi]))
-        {
-            wilcoxOmegaWallFunctionFvPatchScalarField& opf = omegaPatch(patchi);
-
-            if (master == -1)
-            {
-                master = patchi;
-            }
-
-            opf.master() = master;
-        }
-    }
-}
-
-
-wilcoxOmegaWallFunctionFvPatchScalarField&
-wilcoxOmegaWallFunctionFvPatchScalarField::omegaPatch(const label patchi)
-{
-    const volScalarField& omega =
-        static_cast<const volScalarField&>(this->internalField());
-
-    const volScalarField::Boundary& bf = omega.boundaryField();
-
-    const wilcoxOmegaWallFunctionFvPatchScalarField& opf =
-        refCast<const wilcoxOmegaWallFunctionFvPatchScalarField>(bf[patchi]);
-
-    return const_cast<wilcoxOmegaWallFunctionFvPatchScalarField&>(opf);
-}
-
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 wilcoxOmegaWallFunctionFvPatchScalarField::
@@ -114,10 +69,7 @@ wilcoxOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF),
-    kn_(1e-6),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kn_(1e-6)
 {
     checkType();
 }
@@ -133,10 +85,7 @@ wilcoxOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(ptf, p, iF, mapper),
-    kn_(ptf.kn_),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kn_(ptf.kn_)
 {
     checkType();
 }
@@ -151,10 +100,7 @@ wilcoxOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
-    kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kn_(dict.lookupOrDefault<scalar>("kn", 1e-6))
 {
     checkType();
 
@@ -181,32 +127,13 @@ wilcoxOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(owfpsf, iF),
-    kn_(owfpsf.kn_),
-    omega_(),
-    initialised_(false),
-    master_(-1)
+    kn_(owfpsf.kn_)
 {
     checkType();
 }
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
-
-
-scalarField& wilcoxOmegaWallFunctionFvPatchScalarField::omega(bool init)
-{
-    if (patch().index() == master_)
-    {
-        if (init)
-        {
-            omega_ = 0.0;
-        }
-
-        return omega_;
-    }
-
-    return omegaPatch(master_).omega(init);
-}
 
 
 void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
@@ -233,7 +160,6 @@ void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     const scalarField& nuw = tnuw();
 
     const tmp<scalarField> tnutw = turbModel.nut(patchi);
-    const tmp<volScalarField> tnut = turbModel.nut();
     const scalarField& nutw = tnutw();
 
     const fvPatchVectorField& Uw = turbModel.U().boundaryField()[patchi];
@@ -247,8 +173,6 @@ void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
                       magGradUw[facei]));
         scalar knplus = kn_*utau/nuw[facei];
         scalar SR = 0e0;
-        //Info<<utau<<endl;
-        //Info<<knplus<<endl;
         if (knplus<=25e0)
           {
             SR = pow(50e0/knplus, 2);

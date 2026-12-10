@@ -103,26 +103,14 @@ protected:
 
     // Protected data
 
-        //- Tolerance used in weighted calculations
-        static scalar tolerance_;
-
-         //- kn coefficient (roughness)
+        //- kn coefficient (roughness)
         scalar kn_;
 
-        //- kr1 empirical coefficient (smooth)
+        //- kr1 empirical coefficient (hydraulically smooth regime)
         scalar kr1_;
 
-        //- kr2 empirical coefficient (rough)
+        //- kr2 empirical coefficient (fully rough regime)
         scalar kr2_;
-
-        //- Local copy of turbulence omega field
-        scalarField omega_;
-
-        //- Initialised flag
-        bool initialised_;
-
-        //- Master patch ID
-        label master_;
 
 
     // Protected Member Functions
@@ -132,22 +120,6 @@ protected:
 
         //- Write local wall function variables
         virtual void writeLocalEntries(Ostream&) const;
-
-        //- Set the master patch - master is responsible for updating all
-        //  wall function patches
-        virtual void setMaster();
-
-        //- Helper function to return non-const access to an omega patch
-        virtual fuhrmanOmegaWallFunctionFvPatchScalarField& omegaPatch
-        (
-            const label patchi
-        );
-
-        //- Return non-const access to the master patch ID
-        virtual label& master()
-        {
-            return master_;
-        }
 
 
 public:
@@ -220,12 +192,6 @@ public:
 
 
     // Member functions
-
-        // Access
-
-            //- Return non-const access to the master's omega field
-            scalarField& omega(bool init = false);
-
 
         // Evaluation functions
 

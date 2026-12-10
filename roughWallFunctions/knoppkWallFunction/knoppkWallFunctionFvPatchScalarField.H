@@ -98,17 +98,11 @@ protected:
 
     // Protected data
 
-    //- Tolerance used in weighted calculations
-    static scalar tolerance_;
-
     //- kn coefficient (roughness)
     scalar kn_;
 
     //- Wall-function coefficients
     wallFunctionCoefficients wallCoeffs_;
-
-    //- Initialised flag
-    bool initialised_;
 
 
     // Protected Member Functions

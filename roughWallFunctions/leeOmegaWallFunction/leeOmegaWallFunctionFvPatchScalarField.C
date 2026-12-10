@@ -181,7 +181,6 @@ void leeOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     const scalarField& nuw = tnuw();
 
     const tmp<scalarField> tnutw = turbModel.nut(patchi);
-    const tmp<volScalarField> tnut = turbModel.nut();
     const scalarField& nutw = tnutw();
 
     const fvPatchVectorField& Uw = turbModel.U().boundaryField()[patchi];

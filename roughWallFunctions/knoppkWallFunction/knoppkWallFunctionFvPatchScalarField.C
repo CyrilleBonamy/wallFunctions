@@ -70,8 +70,7 @@ knoppkWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(p, iF),
     kn_(1e-6),
-    wallCoeffs_(),
-    initialised_(false)
+    wallCoeffs_()
 {
     checkType();
 }
@@ -88,8 +87,7 @@ knoppkWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(ptf, p, iF, mapper),
     kn_(ptf.kn_),
-    wallCoeffs_(ptf.wallCoeffs_),
-    initialised_(false)
+    wallCoeffs_(ptf.wallCoeffs_)
 {
     checkType();
 }
@@ -141,8 +139,7 @@ knoppkWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(kwfpsf, iF),
     kn_(kwfpsf.kn_),
-    wallCoeffs_(kwfpsf.wallCoeffs_),
-    initialised_(false)
+    wallCoeffs_(kwfpsf.wallCoeffs_)
 {
     checkType();
 }
@@ -178,7 +175,6 @@ void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
     const scalarField& nuw = tnuw();
 
     const tmp<scalarField> tnutw = turbModel.nut(patchi);
-    const tmp<volScalarField> tnut = turbModel.nut();
     const scalarField& nutw = tnutw();
 
     const fvPatchVectorField& Uw = turbModel.U().boundaryField()[patchi];
