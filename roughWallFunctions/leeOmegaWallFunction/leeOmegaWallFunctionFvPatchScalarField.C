@@ -125,14 +125,8 @@ leeOmegaWallFunctionFvPatchScalarField
     const leeOmegaWallFunctionFvPatchScalarField& owfpsf
 )
 :
-    fixedValueFvPatchField<scalar>(owfpsf),
-    kn_(owfpsf.kn_),
-    d0_(0.03*kn_),
-    beta1_(owfpsf.beta1_),
-    wallCoeffs_(owfpsf.wallCoeffs_)
-{
-    checkType();
-}
+    leeOmegaWallFunctionFvPatchScalarField(owfpsf, owfpsf.internalField())
+{}
 
 
 leeOmegaWallFunctionFvPatchScalarField::

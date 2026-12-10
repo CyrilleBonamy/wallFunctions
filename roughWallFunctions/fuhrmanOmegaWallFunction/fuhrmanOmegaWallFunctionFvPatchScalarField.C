@@ -184,16 +184,8 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     const fuhrmanOmegaWallFunctionFvPatchScalarField& owfpsf
 )
 :
-    fixedValueFvPatchField<scalar>(owfpsf),
-    kn_(owfpsf.kn_),
-    kr1_(owfpsf.kr1_),
-    kr2_(owfpsf.kr2_),
-    omega_(),
-    initialised_(false),
-    master_(-1)
-{
-    checkType();
-}
+    fuhrmanOmegaWallFunctionFvPatchScalarField(owfpsf, owfpsf.internalField())
+{}
 
 
 fuhrmanOmegaWallFunctionFvPatchScalarField::

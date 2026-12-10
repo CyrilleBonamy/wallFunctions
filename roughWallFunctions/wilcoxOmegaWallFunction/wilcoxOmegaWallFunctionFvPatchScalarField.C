@@ -169,14 +169,8 @@ wilcoxOmegaWallFunctionFvPatchScalarField
     const wilcoxOmegaWallFunctionFvPatchScalarField& owfpsf
 )
 :
-    fixedValueFvPatchField<scalar>(owfpsf),
-    kn_(owfpsf.kn_),
-    omega_(),
-    initialised_(false),
-    master_(-1)
-{
-    checkType();
-}
+    wilcoxOmegaWallFunctionFvPatchScalarField(owfpsf, owfpsf.internalField())
+{}
 
 
 wilcoxOmegaWallFunctionFvPatchScalarField::

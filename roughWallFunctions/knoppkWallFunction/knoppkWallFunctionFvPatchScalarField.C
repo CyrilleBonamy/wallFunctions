@@ -105,9 +105,16 @@ knoppkWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
     kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
-    wallCoeffs_(dict),
-    initialised_(false)
+    wallCoeffs_(dict)
 {
+    if (kn_ < 0)
+    {
+        FatalErrorInFunction
+            << "Roughness height kn must be positive, current value: " << kn_
+            << nl
+            << abort(FatalError);
+    }
+
     checkType();
 
     // apply zero-gradient condition on start-up
@@ -121,13 +128,8 @@ knoppkWallFunctionFvPatchScalarField
     const knoppkWallFunctionFvPatchScalarField& kwfpsf
 )
 :
-    fixedValueFvPatchField<scalar>(kwfpsf),
-    kn_(kwfpsf.kn_),
-    wallCoeffs_(kwfpsf.wallCoeffs_),
-    initialised_(false)
-{
-    checkType();
-}
+    knoppkWallFunctionFvPatchScalarField(kwfpsf, kwfpsf.internalField())
+{}
 
 
 knoppkWallFunctionFvPatchScalarField::
