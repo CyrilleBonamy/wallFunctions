@@ -33,7 +33,7 @@ and assessment in a rough open channel}
 
 \author{%
   Cyrille Bonamy \and Julien Chauchat \and Matthias Renaud \and
-  Antoine Mathieu \and Eduard Puig Montella \and Remi Chassagne \and
+  Olivier Bertrand \and Antoine Mathieu \and Eduard Puig Montella \and Remi Chassagne \and
   Maxime Kaczmarek \and Tim Nagel\\[0.5em]
   \small Univ. Grenoble Alpes, CNRS, Grenoble INP, LEGI UMR 5519,
   38000 Grenoble, France
@@ -1235,14 +1235,33 @@ all the computed $\Delta U^+$ decrease by about $0.4$, which does not
 change the ranking of the conditions.
 
 The turbulent kinetic energy does not discriminate between the
-conditions. Above $3h_e$ they all give $k^+ \approx 3.2$, close
-to $1/\sqrt{\beta^*} = 3.3$, whereas the measured value is about $4.5$
+conditions. Averaged over $3h_e \le y \le 0.2\,\delta$, they all give
+$k^+ \approx 2.9$, whereas the measured value is between $4.1$ and $4.4$
 in the rough and in the smooth cases alike. In the logarithmic layer the
-$k$--$\omega$ model gives $k^+ = 1/\sqrt{\beta^*}$ by
-construction; the difference is therefore a property of the model and
-not of the wall conditions. The measured peak of $k^+$,
-between $6$ and $8$ near the top of the elements, is local and outside
-the scope of a wall condition.
+$k$--$\omega$ model gives $k = \tau/\sqrt{\beta^*}$, where $\tau$ is the
+turbulent shear stress, so that $k^+ = \tau^+/\sqrt{\beta^*}$ with
+$1/\sqrt{\beta^*} = 3.3$; in the channel $\tau^+ = 1 - y/h$ decreases
+over the averaging range, hence the lower value. To check that the
+difference does not come from the one-dimensional approximation, the
+spatially developing boundary layers were also computed in two
+dimensions, from the leading edge of the plate, with the smooth wall up
+to the start of the $2.44$~m rough fetch and the measured free-stream
+velocity at the inlet (Knopp and Fuhrman conditions, first cell at
+$y_1^+ < 0.7$; \code{studies/george/run\_george2d.py}). At the measurement
+station, $\tau^+ \approx 0.97$ over the same range and $k^+$ rises to
+$3.15$ only, with $k/\tau = 3.3$ as in the channel. The difference is
+therefore a property of the model, which imposes
+$-\overline{u'v'}/2k = \sqrt{\beta^*}/2 = 0.15$ against about $0.12$ in
+the measurements, and not of the wall conditions or of the channel
+approximation. The two-dimensional computations otherwise confirm the
+results of Table~\ref{tab:george-results}: the roughness functions
+differ from the one-dimensional ones by less than $0.3$, the smooth
+boundary layer develops correctly ($\delta = 38.9$~mm and momentum
+thickness $\theta = 4.54$~mm, against $39.0$ and $4.47$~mm), and over the
+rough walls $\theta$ is within $5\,\%$ of the measured value except for
+the Knopp condition on G1 ($-12\,\%$), consistent with its low
+$\Delta U^+$. The measured peak of $k^+$, between $6$ and $8$ near the
+top of the elements, is local and outside the scope of a wall condition.
 
 % ---------------------------------------------------------------------------
 \section{Discussion}

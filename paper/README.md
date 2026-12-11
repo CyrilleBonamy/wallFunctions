@@ -28,7 +28,10 @@ Contents
 - `studies/george/`: rough-wall boundary layers of George (2005):
   digitized profiles (`data/`), `run_george.py` (one-dimensional air
   channels, cases written in `studies/george/cases/`, not versioned) and
-  `plot_george.py` (`georgeProfiles.pdf` and the table of results)
+  `plot_george.py` (`georgeProfiles.pdf` and the table of results);
+  `run_george2d.py` and `plot_george2d.py` compute the spatially
+  developing boundary layers in two dimensions (cases in
+  `studies/george/cases2d/`, not versioned; `george2dProfiles.pdf`)
 - `Makefile`: `make` regenerates the analytical figures and builds
   `main.pdf`
 
@@ -50,6 +53,9 @@ python3 plot_study.py --work cases
 cd ../george
 python3 run_george.py --work cases --jobs 4
 python3 plot_george.py --work cases
+# two-dimensional boundary layers, 7 cases of about 10 min on one core
+python3 run_george2d.py --work cases2d --jobs 4
+python3 plot_george2d.py --work cases2d --work1d cases
 
 # figures and PDF
 cd ../.. && make
