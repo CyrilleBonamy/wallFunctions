@@ -106,7 +106,8 @@ def make_case(work, case, name):
                f"internalField   uniform {utau**2:.4g};")
     substitute(os.path.join(path, "0_org", "omega"),
                r"^internalField\s+.*;",
-               f"internalField   uniform {utau / (0.09 * KAPPA * h):.4g};")
+               f"internalField   uniform "
+               f"{utau / (math.sqrt(0.09) * KAPPA * h):.4g};")
     substitute(os.path.join(path, "0_org", "U"),
                r"^internalField\s+.*;",
                f"internalField   uniform ({ub:.4g} 0 0);")

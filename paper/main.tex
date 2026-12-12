@@ -1415,9 +1415,9 @@ then reaches the model only through $\nu_{t,w}$
 Section~\ref{sec:sensitivity} for this treatment: roughness is ignored
 for $y_1^+ \lesssim 3$, and the result depends on $C_s$. A rough
 counterpart of \code{epsilonWallFunction}, built as
-\code{roughOmegaWallFunction} with $\varepsilon_1 = C_\mu^{3/4}
-k_1^{3/2}/[\kappa(y_1 + \dzero)]$, would be restricted to coarse grids
-as well. Low-Reynolds-number $k$--$\varepsilon$ models and the
+\code{roughOmegaWallFunction} by imposing the dissipation rate
+$C_\mu^{3/4} k_1^{3/2}/[\kappa(y_1 + \dzero)]$ in the first cell, would
+be restricted to coarse grids as well. Low-Reynolds-number $k$--$\varepsilon$ models and the
 Spalart--Allmaras model \citep{Aupoix2003} require modifications of the
 model itself, outside the scope of a library of boundary conditions.
 
@@ -1636,12 +1636,15 @@ first cell with Eq.~\eqref{eq:omega-roughlog} blended with the viscous
 value, computed from $k_1$; the relative difference is
 $5\times10^{-14}$. The Aupoix tests check the wall values of $k$ and
 $\omega$ with each correlation. These cases are fully rough
-($\kplus \approx 220$); three more cases with $k_s = 0.3$~mm
+($\kplus \approx 220$); four more cases with $k_s = 0.3$~mm
 ($\kplus \approx 3$--$5$) check the transitional branches of the
 Wilcox and Fuhrman functions, the Knopp value of $k_w$ below its fully
-rough value and the viscous bound of Eq.~\eqref{eq:omega-knopp}, which
-is active there. The ten tests (\code{tests/}) run in the continuous
-integration of the repository.
+rough value and the viscous bound of Eqs.~\eqref{eq:omega-knopp}
+and~\eqref{eq:omega-lee}, which is active there for both Knopp and Lee.
+The eleven tests (\code{tests/}) run in the continuous integration of
+the repository; the reference formulas are written once
+(\code{tests/wallLaws.py}) and also give the figures of
+Section~\ref{sec:models}.
 
 This procedure checks that the C++ implementation matches the intended
 formulas. It does not check that the formulas reproduce the original
