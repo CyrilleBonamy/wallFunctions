@@ -31,8 +31,9 @@ Contents
   `run_george2d.py` and `plot_george2d.py` compute the spatially
   developing boundary layers in two dimensions (cases in
   `studies/george/cases2d/`, not versioned; `george2dProfiles.pdf`)
-- `Makefile`: `make` regenerates the analytical figures and builds
-  `main.pdf`
+- `Makefile`: `make` regenerates the analytical figures and the sketches
+  when their scripts change, and builds `main.pdf`; `make figures-results`
+  regenerates the result figures once the simulations have been run
 
 Workflow
 --------

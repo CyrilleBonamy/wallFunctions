@@ -108,7 +108,9 @@ def main():
         yk, kk = np.loadtxt(os.path.join(DATA,
                                          f"kplus_case{num}_George.txt"),
                             unpack=True)
-        yk = yk * delta - eps  # wall distance from the displaced origin [m]
+        # U+ data are already given against (y - eps)+; the k data are
+        # against y/delta, so shift them to the displaced origin [m]
+        yk = yk * delta - eps
         # inner region compared with the simulations
         lo = max(3 * kel, 50 * NU / ut_exp)
         hi = 0.2 * delta
@@ -118,7 +120,8 @@ def main():
         names = ("OF-smooth",) if case == "case0" else ROUGH_CONDITIONS
         for name in names:
             path = os.path.join(args.work, case, name)
-            if not os.path.isfile(os.path.join(path, "log")):
+            log = os.path.join(path, "log")
+            if not os.path.isfile(log) or "\nEnd" not in open(log).read():
                 continue
             z, ux, k, us = read_case(path)
             yp, up = z * us / NU, ux / us

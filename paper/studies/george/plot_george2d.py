@@ -24,11 +24,10 @@ from fluidfoam import readof as rdf  # noqa: E402
 from plot_george import (DATA, ELEMENT, FIGURES, STYLE, TITLES,  # noqa: E402
                          intercept, last_time, read_case)
 from run_george import CASES, NU, ks_of  # noqa: E402
+from run_george2d import RUNS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 X_MEAS = 2.90
-RUNS = {"case0": ("OF-smooth",), "case2": ("Knopp", "Fuhrman"),
-        "case4": ("Knopp", "Fuhrman"), "case6": ("Knopp", "Fuhrman")}
 
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False,
                      "axes.spines.right": False, "lines.linewidth": 1.4,

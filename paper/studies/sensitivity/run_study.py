@@ -3,7 +3,7 @@ Sensitivity study of the rough-wall conditions in the rough open channel
 of Fuhrman et al. (2010), compared with the standard OpenFOAM wall
 functions.
 
-Two series of cases are generated from tutorials/roughChannel/Knopp:
+Four series of cases are generated from tutorials/roughChannel/Knopp:
 - grid: ks = 9.9 mm (ks+ ~ 200) and a first-cell distance y1+ from 0.3
   to 40 (estimated with u* = 0.021 m/s);
 - ks: y1+ ~ 1 and ks from 0.2 to 9.9 mm (hydraulically smooth to fully
@@ -170,6 +170,7 @@ def make_case(work, series, name, ks, y1plus, f3=False, k_name=None):
     case = os.path.join(work, series,
                         f"{label}_ks{ks * 1e3:g}mm_y{y1plus:g}")
     if os.path.isdir(case):
+        # existing cases are kept: remove them after changing CONDITIONS
         return case
 
     def ignore(_, names):

@@ -11,6 +11,9 @@ import os
 
 plt.rcParams["font.size"] = 12
 
+# paths below are relative to this directory
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 
 pathData = "../DATA/Fuhrman2010/"
 

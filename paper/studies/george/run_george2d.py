@@ -28,14 +28,13 @@ Usage (OpenFOAM environment loaded, libroughWallFunctions.so reachable):
 import argparse
 import math
 import os
-import subprocess
 import sys
 from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sensitivity"))
 from run_george import CASES, NU, ks_of  # noqa: E402
-from run_study import CONDITIONS  # noqa: E402
+from run_study import CONDITIONS, run_case  # noqa: E402
 
 X_IN, X_ROUGH, X_OUT = -0.1, 0.46, 3.3  # m
 HEIGHT = 0.5  # m
@@ -307,18 +306,6 @@ relaxationFactors
                 "pimpleFoam > log 2>&1\n")
     os.chmod(os.path.join(path, "Allrun"), 0o755)
     return path
-
-
-def run_case(path):
-    log = os.path.join(path, "log")
-    if os.path.isfile(log):
-        with open(log) as f:
-            if "\nEnd" in f.read():
-                return path, "done"
-    status = subprocess.call(["./Allrun"], cwd=path)
-    with open(log) as f:
-        ok = status == 0 and "\nEnd" in f.read()
-    return path, "ok" if ok else "FAILED"
 
 
 def main():
