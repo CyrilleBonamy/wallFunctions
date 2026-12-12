@@ -1,6 +1,10 @@
 #!/bin/sh
 cd "${0%/*}" || exit 1  # run from this directory
 
+# Optional command prefix for the solver runs, e.g. in CI:
+#   RUNAS="runuser -u sudofoam --" ./runAllTests
+RUNAS=${RUNAS:-}
+
 nTests=0  # number of test
 failedTests=0  # counter for failed tests
 
@@ -16,8 +20,12 @@ do
     echo ""
     echo "path: " $path
     cd "$path" || { failedTests=$(( failedTests + 1 )); continue; }
-    ./Allrun > /dev/null 2>&1
+    $RUNAS ./Allrun > log.Allrun 2>&1
     allrunStatus=$?
+    if test "$allrunStatus" -ne 0
+    then
+        tail -n 20 log.Allrun
+    fi
 
     python3 test.py
     resTest=$?
@@ -30,8 +38,9 @@ do
         echo 'test success'
     fi
 
-    ./Allclean > /dev/null 2>&1
-    cd $basePath
+    $RUNAS ./Allclean > /dev/null 2>&1
+    rm -f log.Allrun
+    cd "$basePath" || exit 1
 done
 
 echo ""

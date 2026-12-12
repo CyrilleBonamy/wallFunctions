@@ -1,0 +1,15 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+
+# Start from a clean case: controlDict uses startFrom latestTime, so old
+# time directories would otherwise be continued
+./Allclean > /dev/null 2>&1
+
+# Create the mesh
+blockMesh
+
+# Create the initial time folder
+cp -r 0_org 0
+
+# Run pimpleFoam
+pimpleFoam > log

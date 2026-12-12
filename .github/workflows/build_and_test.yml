@@ -37,7 +37,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y git python3 python3-pip python3-venv
           python3 -m venv /home/sudofoam/pyenv
           source /home/sudofoam/pyenv/bin/activate
-          pip3 install fluidfoam
+          pip3 install fluidfoam==0.2.7
       - name: Check out repository code
         uses: actions/checkout@v4
         with:
@@ -55,16 +55,7 @@ jobs:
           source /openfoam/bash.rc
           source /home/sudofoam/pyenv/bin/activate
           sudo chmod -R a+rwX tests
-          cd tests
-          failed=0
-          for t in $(cat listTests.txt); do
-            echo "::group::$t"
-            (cd "$t" && runuser -u sudofoam -- ./Allrun && python3 test.py) \
-              || { echo "::error::$t failed"; failed=1; }
-            echo "::endgroup::"
-          done
-          exit $failed
-
+          RUNAS="runuser -u sudofoam --" ./tests/runAllTests
 
   checkstyle:
     runs-on: ubuntu-latest

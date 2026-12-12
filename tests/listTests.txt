@@ -2,6 +2,7 @@
 ./testWilcoxTransitional
 ./testFuhrmanOmegaWallFunction
 ./testFuhrmanTransitional
+./testFuhrmanBlend
 ./testKnoppWallFunctions
 ./testKnoppTransitional
 ./testLeeOmegaWallFunction

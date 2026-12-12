@@ -57,7 +57,7 @@ bottom
     type            fuhrmanOmegaWallFunction;
     kn              9.9e-3;
     kr2             180;
-    value           uniform 1;
+    value           $internalField;
 }
 ```
 
@@ -88,10 +88,11 @@ not from k.
 Tests and tutorials
 -------------------
 
- - `tests/`: eleven verification cases covering the eight conditions
-   (one-dimensional rough channel): fully rough (ks+ ~ 220) for all of
+ - `tests/`: twelve verification cases covering the eight conditions
+   (one-dimensional rough channel): fully rough (ks+ ~ 205-265) for all of
    them, transitional (ks+ ~ 3-5) for Wilcox, Fuhrman, Knopp and Lee
-   (viscous bound active), and both Aupoix correlations.
+   (viscous bound active), the blending range of Fuhrman (ks+ ~ 7),
+   and both Aupoix correlations.
    `cd tests && ./runAllTests` runs the cases listed in `listTests.txt` and
    compares the wall values with the formulas recomputed in Python
    (`tests/wallLaws.py`, also used for the figures of the paper); in a
@@ -101,12 +102,17 @@ Tests and tutorials
    Fuhrman, Knopp, Lee, Aupoix and RoughLog (`roughOmegaWallFunction`),
    and WilcoxF3 (Wilcox with k = 0 at the wall and the F3 term of the SST
    model, see `constant/turbulenceProperties`).
-   Run `./Allrun` in each case, then `python3 plot_tutoRoughChannel.py` in
-   `tutorials/PY` to compare with the measurements of
+   Run `./Allrun` in each case, then `python3 tutorials/PY/plot_tutoRoughChannel.py`
+   (figures written in `tutorials/PY`) to compare with the measurements of
    `tutorials/DATA/Fuhrman2010`.
 
-The Python scripts require numpy, matplotlib and
-[fluidfoam](https://github.com/fluiddyn/fluidfoam).
+The Python scripts require numpy (2.0 or later for the paper scripts),
+matplotlib and [fluidfoam](https://github.com/fluiddyn/fluidfoam).
+
+The C++ style is checked in the continuous integration with
+[foamStyleCheck](https://github.com/petebachant/foamStyleCheck), a git
+submodule: `git submodule update --init`, then `./foamStyleCheck/checkStyle`
+(requires vera++).
 
 Status and contributions
 ------------------------

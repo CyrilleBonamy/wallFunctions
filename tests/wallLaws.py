@@ -121,6 +121,10 @@ class Case:
 
         self.kn = float(_entry(os.path.join(path, "0_org", "omega"),
                                r"kn\s+([^;]+);"))
+        kn_k = _entry(os.path.join(path, "0_org", "k"), r"kn\s+([^;]+);")
+        if kn_k is not None and float(kn_k) != self.kn:
+            sys.exit(f"kn differs in 0_org/k ({kn_k}) and 0_org/omega "
+                     f"({self.kn})")
         self.nu = float(_entry(
             os.path.join(path, "constant", "transportProperties"),
             r"^nu\b.*?([-+.\deE]+)\s*;"))
@@ -171,8 +175,11 @@ class Case:
 
 
 def check(name, sim, ref, tol):
-    """Compare simulated and reference values; True if within tol."""
-    err = np.abs(sim - ref) / ref
+    """Compare simulated and reference values; True if within tol.
+
+    The error is relative, and absolute where the reference is zero (the
+    Aupoix k vanishes for small ks+)."""
+    err = np.abs(sim - ref) / np.where(ref != 0, np.abs(ref), 1.0)
     if np.all(err <= tol):
         print(f"{name} OK, maximum relative error {np.max(err):.2e}")
         return True
@@ -237,6 +244,8 @@ def run_test(label, omega=None, k=None, tol=1e-3, cell=False, last=None):
         sim = case.k_cell[:, 0] if cell else case.k_wall
         results.append(("k", sim, k(case), case.k_cell[-1]))
 
+    if not results:
+        sys.exit("run_test: nothing to check (give omega and/or k)")
     success = all([check(n, s, r, tol) for n, s, r, _ in results])
 
     if "--plot" in sys.argv:
