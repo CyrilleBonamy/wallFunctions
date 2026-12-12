@@ -1470,61 +1470,63 @@ shear stress, not from $k$.
   \caption{Recommended rough-wall conditions for the $k$--$\omega$ SST
   model, by roughness regime and first-cell distance. Condition names are
   given without the \code{WallFunction} suffix; $\nu_t$ is
-  \code{calculated} with a zero wall value, except for the coarse-grid
-  treatment. Errors refer to the friction velocity (channel,
-  Section~\ref{sec:channel}) or to $\Delta U^+$ (boundary layers,
-  Section~\ref{sec:george}).}
+  \code{calculated} with a zero wall value, except on coarse grids. Errors
+  refer to the friction velocity (channel, Section~\ref{sec:channel}) or to
+  $\Delta U^+$ (boundary layers, Section~\ref{sec:george}).}
   \label{tab:recommendations}
   \footnotesize
-  \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+  \renewcommand{\arraystretch}{1.15}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{L{1.5cm}L{1.7cm}L{3.3cm}L{2.6cm}L{5.4cm}}
+  \newcolumntype{L}[1]{>{\raggedright\arraybackslash\hyphenpenalty=10000\exhyphenpenalty=10000}p{#1}}
+  \begin{tabular}{L{1.75cm}L{1.55cm}L{3.0cm}L{2.55cm}L{5.65cm}}
     \toprule
     $\kplus$ & $y_1^+$ & $\omega$ condition & $k$ condition & Comments \\
     \midrule
-    $\lesssim 5$ (nearly smooth) & $\lesssim 1$
-      & \code{aupoixOmega} (Nikuradse) or \code{fuhrmanOmega} ($K_r = 180$)
-      & \code{aupoixk} (same \code{kn} and correlation) or \code{kqR}
+    $\lesssim 5$ \newline \emph{nearly smooth} & $\lesssim 1$
+      & \code{aupoixOmega} (Nikuradse) \newline or \code{fuhrmanOmega},
+        $K_r = 180$
+      & \code{aupoixk} \newline or \code{kqR}
       & Return to the smooth wall ($\Delta U^+ \approx -0.3$ and $-0.1$);
         Lee ($1.4$) and Knopp ($0.8$) do not. \\
+    \cmidrule(lr){1-5}
+    $5$ to $70$ \newline \emph{transitional} & $\lesssim 1$
+      & \code{leeOmega}, \newline \code{fuhrmanOmega}, $K_r = 180$,
+        \newline or \code{aupoixOmega}
+      & \code{knoppk} \newline \code{kqR} \newline \code{aupoixk}
+      & $\Delta U^+$ within $0.6$ at $\kplus \approx 24$; Knopp
+        underestimates it by $1.8$. For a Colebrook-type surface, use the
+        Aupoix pair with the Colebrook correlation. \\
+    \cmidrule(lr){1-5}
+    $\gtrsim 70$ \newline \emph{fully rough} & $\lesssim 1$
+      & \code{leeOmega}, \newline \code{knoppOmega}, \newline or
+        \code{fuhrmanOmega}, $K_r = 180$
+      & \code{knoppk} \newline \code{knoppk} \newline \code{kqR}
+      & $\utau$ within $5\,\%$ and $u^+$ within $0.5$. Wilcox with
+        \code{kqR} overestimates $\utau$ by $21\,\%$. \\
     \addlinespace
-    $5$--$70$ (transitional) & $\lesssim 1$
-      & \code{leeOmega}, \code{fuhrmanOmega} ($K_r = 180$) or
-        \code{aupoixOmega}
-      & \code{knoppk} (Lee), \code{kqR} (Fuhrman), \code{aupoixk} (Aupoix)
-      & $\Delta U^+$ within $0.6$ at $\kplus \approx 24$; Knopp $-1.8$.
-        For a Colebrook-type surface, Aupoix pair with the Colebrook
-        correlation. \\
-    \addlinespace
-    $\gtrsim 70$ (fully rough) & $\lesssim 1$
-      & \code{leeOmega}, \code{knoppOmega} or \code{fuhrmanOmega}
-        ($K_r = 180$)
-      & \code{knoppk} (Lee, Knopp), \code{kqR} (Fuhrman)
-      & $\utau$ within $5\,\%$, $u^+$ within $0.5$; Wilcox with \code{kqR}
-        $+21\,\%$. \\
-    \addlinespace
-    $\gtrsim 70$ & $1$ to $y_c^+ \approx 0.54\sqrt{\kplus}$
-      & \code{leeOmega} or \code{knoppOmega}
+    & $1$ to $0.54\sqrt{\kplus}$
+      & \code{leeOmega} \newline or \code{knoppOmega}
       & \code{knoppk}
-      & Insensitive to roughness above $y_c^+$ (viscous bound); Aupoix
-        degrades more slowly ($-0.2\,\%$ at $y_1^+ \approx 10$). \\
+      & Above this bound the viscous limiter removes the effect of
+        roughness. Aupoix degrades more slowly ($-0.2\,\%$ at
+        $y_1^+ \approx 10$). \\
     \addlinespace
-    $\gtrsim 6$ & $20$--$40$
+    & $\lesssim 1$, \newline with $k_w = 0$
+      & \code{wilcoxOmega} \newline or \code{fuhrmanOmega}, $K_r = 80$
+      & \code{fixedValue} $0$
+      & Requires the $F_3$ term with SST ($-2.9$ and $+2.0\,\%$); without
+        it, $-20$ to $-27\,\%$ for every $\omega$ condition. \\
+    \cmidrule(lr){1-5}
+    $\gtrsim 6$ \newline \emph{coarse grid} & $20$ to $40$
       & \code{roughOmega}
       & \code{kqR}
-      & $\nu_t$: \code{nutkRough} with $C_s = 0.33$ ($-2.4$ to
-        $+0.3\,\%$, 16 cells); $C_s = 0.5$ gives $+5$ to $+9\,\%$. \\
-    \addlinespace
-    any & $3$--$20$
+      & $\nu_t$: \code{nutkRough} with $C_s = 0.33$ ($-2.4$ to $+0.3\,\%$,
+        16 cells); the default $C_s = 0.5$ gives $+5$ to $+9\,\%$. \\
+    \cmidrule(lr){1-5}
+    any & $3$ to $20$
       & --- & ---
       & No reliable treatment: refine to $y_1^+ \lesssim 1$ or coarsen to
         $y_1^+ \gtrsim 20$. \\
-    \addlinespace
-    $\gtrsim 70$, $k_w = 0$ & $\lesssim 1$
-      & \code{wilcoxOmega} or \code{fuhrmanOmega} ($K_r = 80$)
-      & \code{fixedValue} 0
-      & Requires $F_3$ with SST ($-2.9$ and $+2.0\,\%$); without it,
-        $-20$ to $-27\,\%$ for every $\omega$ condition. \\
     \bottomrule
   \end{tabular}
 \end{table}
