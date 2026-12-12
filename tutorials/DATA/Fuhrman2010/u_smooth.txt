@@ -2,7 +2,7 @@
 #ustar = 0.016m/s
 #h = 0.06m
 #nu = 9.6e-7 m^2/s
-#u/ustar z*ustar/nu 
+#u/ustar z*ustar/nu
 4.56919 5.03195
 7.59356 8.48200
 9.83464 13.51281

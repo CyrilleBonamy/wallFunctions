@@ -145,7 +145,8 @@ def grid_study(work):
     fig.legend(handles, labels, frameon=False, fontsize=7.5, ncol=4,
                loc="upper center", bbox_to_anchor=(0.5, 0.0))
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGS, "gridSensitivity.pdf"))
+    fig.savefig(os.path.join(FIGS, "gridSensitivity.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -191,7 +192,8 @@ def roughness_function(work):
     ax.grid(which="major", color="0.92", lw=0.6)
     ax.legend(frameon=False, fontsize=7.5, loc="center left",
               bbox_to_anchor=(1.02, 0.5))
-    fig.savefig(os.path.join(FIGS, "roughnessFunction.pdf"))
+    fig.savefig(os.path.join(FIGS, "roughnessFunction.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 

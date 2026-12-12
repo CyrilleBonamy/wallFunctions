@@ -161,7 +161,8 @@ def main():
     fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False,
                bbox_to_anchor=(0.5, 1.06))
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGURES, "georgeProfiles.pdf"))
+    fig.savefig(os.path.join(FIGURES, "georgeProfiles.pdf"),
+                metadata={"CreationDate": None})
     fig.savefig(os.path.join(HERE, "georgeProfiles.png"), dpi=90)
     plt.close(fig)
 

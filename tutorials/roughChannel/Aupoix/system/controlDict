@@ -64,7 +64,7 @@ functions
     {
         type            wallShearStress;
         libs            (fieldFunctionObjects);
-        
+
         patches         (roughWall);
 
         // Optional (inherited) entries

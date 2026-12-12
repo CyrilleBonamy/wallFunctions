@@ -44,7 +44,7 @@ laplacianSchemes
     laplacian(nuEff,U) Gauss linear corrected;
 // pEqn
     laplacian((1|A(U)),p) Gauss linear corrected;
-// k and OmegaEqn 
+// k and OmegaEqn
     laplacian(DkEff,k) Gauss linear corrected;
     laplacian(DomegaEff,omega) Gauss linear corrected;
 }

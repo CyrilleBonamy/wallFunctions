@@ -188,7 +188,7 @@ fig1.tight_layout()
 
 fig2.tight_layout()
 
-fig1.savefig("roughChannel_profiles.pdf")
-fig2.savefig("roughChannel_convergence.pdf")
+fig1.savefig("roughChannel_profiles.pdf", metadata={"CreationDate": None})
+fig2.savefig("roughChannel_convergence.pdf", metadata={"CreationDate": None})
 
 plt.show()

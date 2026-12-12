@@ -175,7 +175,7 @@ public:
         const DimensionedField<scalar, volMesh>&,
         const dictionary&
     );
-    
+
     //- Construct by mapping given
     // aupoixOmegaWallFunctionFvPatchScalarField
     //  onto a new patch

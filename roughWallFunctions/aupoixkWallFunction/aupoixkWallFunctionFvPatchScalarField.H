@@ -170,7 +170,7 @@ public:
         const DimensionedField<scalar, volMesh>&,
         const dictionary&
     );
-    
+
     //- Construct by mapping given
     // aupoixkWallFunctionFvPatchScalarField
     //  onto a new patch

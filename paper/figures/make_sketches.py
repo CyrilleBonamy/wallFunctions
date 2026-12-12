@@ -159,7 +159,8 @@ def channel():
             ha="center", va="top")
     ax.set_xlim(-0.05, 1.65)
     ax.set_ylim(-0.25, 0.95)
-    fig.savefig(os.path.join(HERE, "sketchChannel.pdf"))
+    fig.savefig(os.path.join(HERE, "sketchChannel.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -266,7 +267,8 @@ def george():
             ha="center", va="top")
     ax.set_xlim(-0.1, 1.65)
     ax.set_ylim(-0.4, 0.95)
-    fig.savefig(os.path.join(HERE, "sketchGeorge.pdf"))
+    fig.savefig(os.path.join(HERE, "sketchGeorge.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 

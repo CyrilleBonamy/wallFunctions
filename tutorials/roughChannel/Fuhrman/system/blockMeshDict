@@ -24,7 +24,7 @@ dy    0.005;  // domain width in y-direction, empty
 nz    100;
 gz    30;
 
-vertices        
+vertices
 (
     (0 0 0)  // 0
     ($dx 0 0)  // 1
@@ -36,16 +36,16 @@ vertices
     (0 $dy $Hz)  // 7
 );
 
-blocks          
+blocks
 (
     hex (0 1 2 3 4 5 6 7) (1 1 $nz) simpleGrading (1 1 $gz)
 );
 
-edges           
+edges
 (
 );
 
-boundary         
+boundary
 (
     inlet
     {

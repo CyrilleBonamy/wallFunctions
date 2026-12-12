@@ -99,7 +99,8 @@ def main():
         ax.grid(which="major", color="0.92", lw=0.6)
     ax_u.legend(frameon=False, fontsize=8, loc="lower right")
     fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "roughChannelProfiles.pdf"))
+    fig.savefig(os.path.join(HERE, "roughChannelProfiles.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 

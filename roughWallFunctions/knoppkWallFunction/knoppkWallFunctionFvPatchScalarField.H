@@ -136,7 +136,7 @@ public:
         const DimensionedField<scalar, volMesh>&,
         const dictionary&
     );
-    
+
     //- Construct by mapping given
     // knoppkWallFunctionFvPatchScalarField
     //  onto a new patch

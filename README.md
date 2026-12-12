@@ -31,33 +31,6 @@ All conditions read the equivalent sand-grain roughness height `kn` (m).
 The formulations and their assessment are described in the paper in
 `paper/` (see `paper/README.md`).
 
-Recommended settings (k-omega SST; condition names without the
-`WallFunction` suffix; nut is `calculated` with a zero wall value unless
-stated):
-
-| ks+ | y+ (first cell) | omega condition | k condition | Comments |
-|---|---|---|---|---|
-| <~ 5 | <~ 1 | `aupoixOmega` (Nikuradse) or `fuhrmanOmega` (`kr2 180`) | `aupoixk` or `kqR` | return to the smooth wall; Lee and Knopp do not |
-| 5-70 | <~ 1 | `leeOmega`, `fuhrmanOmega` (`kr2 180`) or `aupoixOmega` | `knoppk`, `kqR`, `aupoixk` | DeltaU+ within 0.6; Knopp too low by 1.8; Colebrook-type surface: Aupoix pair with `correlation Colebrook` |
-| >~ 70 | <~ 1 | `leeOmega`, `knoppOmega` or `fuhrmanOmega` (`kr2 180`) | `knoppk` (Lee, Knopp), `kqR` (Fuhrman) | u* within 5 %; Wilcox with `kqR` +21 % |
-| >~ 70 | 1 to 0.54 sqrt(ks+) | `leeOmega` or `knoppOmega` | `knoppk` | insensitive to roughness above this bound |
-| >~ 6 | 20-40 | `roughOmega` | `kqR` | nut: `nutkRough` with `Cs 0.33` (within 2.5 %); `Cs 0.5` gives +5 to +9 % |
-| any | 3-20 | - | - | no reliable treatment: refine or coarsen |
-| >~ 70, k = 0 | <~ 1 | `wilcoxOmega` or `fuhrmanOmega` (`kr2 80`) | `fixedValue` 0 | needs `kOmegaSSTCoeffs { F3 yes; }`, otherwise u* is 20-27 % too low |
-
-Give the same `kn` to the k and omega conditions (and the same
-`correlation` for the Aupoix pair). With the low-Reynolds-number k-omega
-model of Wilcox (2006), use `fuhrmanOmegaWallFunction` with `kr2 60`.
-Compute the bed shear stress (Shields number) from the wall shear stress,
-not from k.
-
-Status
-------
-
-The roughWallFunctions library is in continuous development.
-
-Pull requests are encouraged!
-
 Installation
 ------------
 
@@ -87,6 +60,29 @@ bottom
 }
 ```
 
+Recommended settings
+--------------------
+
+For the k-omega SST model. Condition names are given without the
+`WallFunction` suffix; nut is `calculated` with a zero wall value unless
+stated otherwise.
+
+| ks+ | y+ (first cell) | omega condition | k condition | Comments |
+|---|---|---|---|---|
+| <~ 5 | <~ 1 | `aupoixOmega` (Nikuradse) or `fuhrmanOmega` (`kr2 180`) | `aupoixk` or `kqR` | return to the smooth wall; Lee and Knopp do not |
+| 5-70 | <~ 1 | `leeOmega`, `fuhrmanOmega` (`kr2 180`) or `aupoixOmega` | `knoppk`, `kqR`, `aupoixk` | DeltaU+ within 0.6; Knopp too low by 1.8; Colebrook-type surface: Aupoix pair with `correlation Colebrook` |
+| >~ 70 | <~ 1 | `leeOmega`, `knoppOmega` or `fuhrmanOmega` (`kr2 180`) | `knoppk` (Lee, Knopp), `kqR` (Fuhrman) | u* within 5 %; Wilcox with `kqR` +21 % |
+| >~ 70 | 1 to 0.54 sqrt(ks+) | `leeOmega` or `knoppOmega` | `knoppk` | insensitive to roughness above this bound |
+| >~ 6 | 20-40 | `roughOmega` | `kqR` | nut: `nutkRough` with `Cs 0.33` (within 2.5 %); `Cs 0.5` gives +5 to +9 % |
+| any | 3-20 | - | - | no reliable treatment: refine or coarsen |
+| >~ 70, k = 0 | <~ 1 | `wilcoxOmega` or `fuhrmanOmega` (`kr2 80`) | `fixedValue` 0 | needs `kOmegaSSTCoeffs { F3 yes; }`, otherwise u* is 20-27 % too low |
+
+Give the same `kn` to the k and omega conditions (and the same
+`correlation` for the Aupoix pair). With the low-Reynolds-number k-omega
+model of Wilcox (2006), use `fuhrmanOmegaWallFunction` with `kr2 60`.
+Compute the bed shear stress (Shields number) from the wall shear stress,
+not from k.
+
 Tests and tutorials
 -------------------
 
@@ -106,6 +102,13 @@ Tests and tutorials
 The Python scripts require numpy, matplotlib and
 [fluidfoam](https://github.com/fluiddyn/fluidfoam).
 
+Status and contributions
+------------------------
+
+The roughWallFunctions library is in continuous development.
+
+Pull requests are encouraged!
+
 Developers
 ----------
 
@@ -121,7 +124,5 @@ Developers
 Acknowledgements
 ----------------
 
-OpenFOAM is free, open source software for computational fluid dynamics (CFD),
-developed primarily by [CFD Direct](http://cfd.direct), on behalf of the
-[OpenFOAM](http://openfoam.org) Foundation.
-
+OpenFOAM is free, open source software for computational fluid dynamics
+(CFD), developed by [OpenCFD Ltd](https://www.openfoam.com) (ESI group).

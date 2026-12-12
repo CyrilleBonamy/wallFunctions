@@ -127,7 +127,8 @@ def figure_omega(ksp):
         ax.grid(which="major", color="0.92", lw=0.6)
     axes[0].set_ylabel(r"$\omega_w^+ = \omega_w \nu / u_\tau^2$")
     axes[0].legend(frameon=False, fontsize=9)
-    fig.savefig(os.path.join(HERE, "omegaWall.pdf"))
+    fig.savefig(os.path.join(HERE, "omegaWall.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -150,7 +151,8 @@ def figure_k_d0(ksp):
     ax2.set_title("modified hydrodynamic roughness", fontsize=10)
     ax2.grid(color="0.92", lw=0.6)
     fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "kWallAndRoughness.pdf"))
+    fig.savefig(os.path.join(HERE, "kWallAndRoughness.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -186,7 +188,8 @@ def figure_threshold(ksp):
             transform=ax.transAxes, ha="right", fontsize=8, color="0.3")
     ax.grid(which="major", color="0.92", lw=0.6)
     ax.legend(frameon=False, fontsize=9)
-    fig.savefig(os.path.join(HERE, "limiterThreshold.pdf"))
+    fig.savefig(os.path.join(HERE, "limiterThreshold.pdf"),
+                metadata={"CreationDate": None})
     plt.close(fig)
 
 

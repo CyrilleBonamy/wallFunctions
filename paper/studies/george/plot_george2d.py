@@ -140,7 +140,8 @@ def main():
     fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False,
                bbox_to_anchor=(0.5, 1.06))
     fig.tight_layout()
-    fig.savefig(os.path.join(FIGURES, "george2dProfiles.pdf"))
+    fig.savefig(os.path.join(FIGURES, "george2dProfiles.pdf"),
+                metadata={"CreationDate": None})
     fig.savefig(os.path.join(HERE, "george2dProfiles.png"), dpi=90)
     plt.close(fig)
 
