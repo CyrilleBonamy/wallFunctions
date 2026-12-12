@@ -5,6 +5,7 @@
 ./testKnoppWallFunctions
 ./testKnoppTransitional
 ./testLeeOmegaWallFunction
+./testLeeTransitional
 ./testRoughOmegaWallFunction
 ./testAupoixWallFunctions
 ./testAupoixColebrook

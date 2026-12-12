@@ -1,0 +1,15 @@
+"""
+Wall values of omega and k for leeOmegaWallFunction and
+knoppkWallFunction, transitional regime.
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                ".."))
+import wallLaws as wl  # noqa: E402
+
+wl.run_test("leeOmegaWallFunction",
+            omega=lambda c: c.omega(wl.omega_lee(c.ksp, c.y1p)),
+            k=lambda c: c.k(wl.k_knopp(c.ksp)))

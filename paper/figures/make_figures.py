@@ -2,7 +2,8 @@
 Generate the analytical figures of the paper.
 
 The wall values are evaluated in wall units (u_tau = nu = 1) from the
-formulas implemented in the roughWallFunctions library, so the curves
+formulas implemented in the roughWallFunctions library (tests/wallLaws.py,
+also used by the verification tests), so the curves
 only depend on the roughness Reynolds number ks+ and, for the Knopp and
 Lee omega conditions, on the first-cell distance y1+.
 
@@ -11,6 +12,7 @@ Usage:
 """
 
 import os
+import sys
 
 import matplotlib
 
@@ -19,12 +21,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-# Model constants, identical to the C++ defaults
-BETA_STAR = 0.09  # C_mu
-KAPPA = 0.41
-BETA1 = 0.075
-KR1, KR2 = 200.0, 100.0  # fuhrmanOmegaWallFunction defaults
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tests"))
+from wallLaws import (d0_plus, k_aupoix, k_knopp,  # noqa: E402
+                      omega_aupoix, omega_fuhrman, omega_knopp, omega_lee,
+                      omega_viscous, omega_wilcox)
 
 # Okabe-Ito colours, same mapping as tutorials/PY/plot_tutoRoughChannel.py
 STYLE = {
@@ -47,71 +47,12 @@ plt.rcParams.update(
 )
 
 
-def sr_wilcox(ksp):
-    """omega+ for wilcoxOmegaWallFunction."""
-    return np.where(ksp <= 25.0, (50.0 / ksp) ** 2, 100.0 / ksp)
-
-
-def sr_fuhrman(ksp):
-    """omega+ for fuhrmanOmegaWallFunction."""
-    smooth = (KR1 / ksp) ** 2
-    rough = KR2 / ksp + (smooth - KR2 / ksp) * np.exp(5.0 - ksp)
-    return np.where(ksp <= 5.0, smooth, rough)
-
-
-def d0_plus(ksp):
-    """Modified hydrodynamic roughness d0~ in wall units."""
-    f = np.minimum(1.0, (ksp / 30.0) ** (2.0 / 3.0))
-    f *= np.minimum(1.0, (ksp / 45.0) ** 0.25)
-    f *= np.minimum(1.0, (ksp / 60.0) ** 0.25)
-    return 0.03 * ksp * f
-
-
-def omega_viscous(y1p):
-    return 6.0 / (BETA1 * y1p**2)
-
-
-def omega_knopp(ksp, y1p):
-    rough = 1.0 / (np.sqrt(BETA_STAR) * KAPPA * d0_plus(ksp))
-    return np.minimum(rough, omega_viscous(y1p))
-
-
-def omega_lee(ksp, y1p):
-    d0p = d0_plus(ksp)
-    rough = np.log(1.0 + y1p / d0p) / (np.sqrt(BETA_STAR) * KAPPA * y1p)
-    return np.minimum(rough, omega_viscous(y1p))
-
-
-def omega_aupoix(ksp, correlation="Nikuradse"):
-    """omega+ for aupoixOmegaWallFunction, Aupoix (2015) Eqs. (24)-(25)."""
-    if correlation == "Nikuradse":
-        return 4e5 / ksp**4 / np.tanh(1e4 / (3 * ksp**3)) + 70 / ksp * (
-            1 - np.exp(-ksp / 300))
-    return 300 / ksp**2 / np.tanh(15 / (4 * ksp)) + 191 / ksp * (
-        1 - np.exp(-ksp / 250))
-
-
-def k_aupoix(ksp, correlation="Nikuradse"):
-    """k+ for aupoixkWallFunction, Aupoix (2015) Eqs. (24)-(25)."""
-    if correlation == "Nikuradse":
-        arg = (np.log(ksp / 30) / np.log(8)
-               + 0.5 * (1 - np.tanh(ksp / 100))) * np.tanh(ksp / 75)
-    else:
-        arg = (np.log(ksp / 30) / np.log(10)
-               + 1 - np.tanh(ksp / 125)) * np.tanh(ksp / 125)
-    return np.maximum(0, np.tanh(arg)) / np.sqrt(BETA_STAR)
-
-
-def k_knopp(ksp):
-    return np.minimum(1.0, ksp / 90.0) / np.sqrt(BETA_STAR)
-
-
 def figure_omega(ksp):
     y1_list = (1.0, 30.0)
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True)
     for ax, y1p in zip(axes, y1_list):
-        ax.loglog(ksp, sr_wilcox(ksp), label="Wilcox", **STYLE["Wilcox"])
-        ax.loglog(ksp, sr_fuhrman(ksp), label="Fuhrman", **STYLE["Fuhrman"])
+        ax.loglog(ksp, omega_wilcox(ksp), label="Wilcox", **STYLE["Wilcox"])
+        ax.loglog(ksp, omega_fuhrman(ksp), label="Fuhrman", **STYLE["Fuhrman"])
         ax.loglog(ksp, omega_knopp(ksp, y1p), label="Knopp",
                   **STYLE["Knopp"])
         ax.loglog(ksp, omega_lee(ksp, y1p), label="Lee", **STYLE["Lee"])

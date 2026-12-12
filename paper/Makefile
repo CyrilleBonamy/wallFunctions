@@ -16,7 +16,7 @@ DIAGRAMS = figures/omegaWall.pdf figures/kWallAndRoughness.pdf \
            figures/limiterThreshold.pdf
 SKETCHES = figures/sketchChannel.pdf figures/sketchGeorge.pdf
 
-$(DIAGRAMS) &: figures/make_figures.py
+$(DIAGRAMS) &: figures/make_figures.py ../tests/wallLaws.py
 	cd figures && python3 make_figures.py
 
 $(SKETCHES) &: figures/make_sketches.py

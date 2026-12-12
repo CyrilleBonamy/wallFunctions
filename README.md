@@ -88,12 +88,14 @@ not from k.
 Tests and tutorials
 -------------------
 
- - `tests/`: ten verification cases covering the eight conditions
+ - `tests/`: eleven verification cases covering the eight conditions
    (one-dimensional rough channel): fully rough (ks+ ~ 220) for all of
-   them, transitional (ks+ ~ 3-5) for Wilcox, Fuhrman and Knopp (viscous
-   bound active), and both Aupoix correlations. `cd tests && ./runAllTests` runs the
-   cases listed in `listTests.txt` and compares the wall values with the
-   formulas recomputed in Python (`test.py`).
+   them, transitional (ks+ ~ 3-5) for Wilcox, Fuhrman, Knopp and Lee
+   (viscous bound active), and both Aupoix correlations.
+   `cd tests && ./runAllTests` runs the cases listed in `listTests.txt` and
+   compares the wall values with the formulas recomputed in Python
+   (`tests/wallLaws.py`, also used for the figures of the paper); in a
+   case directory, `python3 test.py --plot` also plots them.
  - `tutorials/roughChannel/`: rough open channel of Fuhrman et al. (2010)
    (ks = 9.9 mm, h = 0.062 m, u* = 0.021 m/s), with seven cases: Wilcox,
    Fuhrman, Knopp, Lee, Aupoix and RoughLog (`roughOmegaWallFunction`),
