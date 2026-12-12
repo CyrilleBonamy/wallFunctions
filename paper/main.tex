@@ -765,7 +765,11 @@ in the grid:
     \code{kqRWallFunction} + \code{nutkRoughWallFunction} ($C_s = 0.33$),
     on a coarse grid of 16 cells (grading 1.92, $y_1^+ \approx 30$).
 \end{itemize}
-In the first five cases $\nu_t$ uses a \code{calculated} condition.
+In the first five cases $\nu_t$ uses a \code{calculated} condition. A
+seventh tutorial, \textbf{WilcoxF3}, combines \code{wilcoxOmegaWallFunction}
+with the original $k_w = 0$ (\code{fixedValue}) and the $F_3$ term of the
+SST model, the combination recommended in Section~\ref{sec:sensitivity};
+on this grid it gives $\utau$ within $5\,\%$ of the measured value.
 
 \begin{table}[ht]
   \centering
@@ -1567,8 +1571,8 @@ The implementation is verified on a one-dimensional rough channel
 and 100~s of simulated time. At each output time, the wall shear stress
 $\tau_w$ computed by OpenFOAM (\code{wallShearStress} function object)
 gives $\utau = \sqrt{|\tau_w|}$. The wall values of $k$ and $\omega$ are
-then recomputed with an independent Python implementation
-(\code{tutorials/PY/roughWallFunctions.py}) and compared with the values
+then recomputed with an independent Python implementation (the
+\code{test.py} script of each case) and compared with the values
 written by OpenFOAM using the \code{fluidfoam} package \citep{fluidfoam}.
 A test passes when the relative difference is below $10^{-3}$ at every
 output time. For \code{roughOmegaWallFunction}, the test uses a grid of

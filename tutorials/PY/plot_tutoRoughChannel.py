@@ -25,6 +25,13 @@ caseList = [
         "color": "#0072B2",
     },
     {
+        "path": "../roughChannel/WilcoxF3",
+        "time": "latestTime",
+        "label": "Wilcox, k = 0 + F3",
+        "ls": "dotted",
+        "color": "#56B4E9",
+    },
+    {
         "path": "../roughChannel/Fuhrman",
         "time": "latestTime",
         "label": "Fuhrman",

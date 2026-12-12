@@ -13,8 +13,7 @@ Contents
 - `main.tex`: manuscript
 - `references.bib`: bibliography
 - `figures/make_figures.py`: analytical figures (wall values of omega and
-  k versus ks+, threshold of the viscous limiter), computed with
-  `tutorials/PY/roughWallFunctions.py`
+  k versus ks+, threshold of the viscous limiter)
 - `figures/make_sketches.py`: conceptual sketches of the two validation
   cases (`sketchChannel.pdf`, `sketchGeorge.pdf`)
 - `figures/plot_channel.py`: velocity and k profiles of the rough channel

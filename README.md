@@ -92,12 +92,12 @@ Tests and tutorials
    formulas recomputed in Python (`test.py`).
  - `tutorials/roughChannel/`: rough open channel of Fuhrman et al. (2010)
    (ks = 9.9 mm, h = 0.062 m, u* = 0.021 m/s), with the Wilcox, Fuhrman,
-   Knopp, Lee, Aupoix and RoughLog (`roughOmegaWallFunction`) cases.
+   Knopp, Lee, Aupoix and RoughLog (`roughOmegaWallFunction`) cases, and
+   WilcoxF3 (Wilcox with k = 0 at the wall and the F3 term of the SST
+   model, see `constant/turbulenceProperties`).
    Run `./Allrun` in each case, then `python3 plot_tutoRoughChannel.py` in
    `tutorials/PY` to compare with the measurements of
    `tutorials/DATA/Fuhrman2010`.
- - `tutorials/PY/roughWallFunctions.py`: Python implementation of all wall
-   values, used by the tests and the figures.
 
 The Python scripts require numpy, matplotlib and
 [fluidfoam](https://github.com/fluiddyn/fluidfoam).
