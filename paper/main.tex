@@ -10,6 +10,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage[round,authoryear]{natbib}
@@ -1456,6 +1457,78 @@ within $0.6$ at $\kplus \approx 281$, and in the transitional regime
 ($\kplus \approx 24$) the Lee, Fuhrman and Aupoix-Nikuradse conditions
 remain within $0.6$ while the Knopp condition underestimates it by $1.8$.
 
+These results are summarised as recommendations in
+Table~\ref{tab:recommendations}. Whatever the condition, the same $k_s$
+(\code{kn}) should be given to the $k$ and $\omega$ conditions; for
+shallow flows over coarse beds ($h/k_s \lesssim 5$--$10$) $k_s$ becomes a
+calibration parameter rather than a property of the bed; and the bed
+shear stress, or the Shields number, should be computed from the wall
+shear stress, not from $k$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Recommended rough-wall conditions for the $k$--$\omega$ SST
+  model, by roughness regime and first-cell distance. Condition names are
+  given without the \code{WallFunction} suffix; $\nu_t$ is
+  \code{calculated} with a zero wall value, except for the coarse-grid
+  treatment. Errors refer to the friction velocity (channel,
+  Section~\ref{sec:channel}) or to $\Delta U^+$ (boundary layers,
+  Section~\ref{sec:george}).}
+  \label{tab:recommendations}
+  \footnotesize
+  \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{1.5cm}L{1.7cm}L{3.3cm}L{2.6cm}L{5.4cm}}
+    \toprule
+    $\kplus$ & $y_1^+$ & $\omega$ condition & $k$ condition & Comments \\
+    \midrule
+    $\lesssim 5$ (nearly smooth) & $\lesssim 1$
+      & \code{aupoixOmega} (Nikuradse) or \code{fuhrmanOmega} ($K_r = 180$)
+      & \code{aupoixk} (same \code{kn} and correlation) or \code{kqR}
+      & Return to the smooth wall ($\Delta U^+ \approx -0.3$ and $-0.1$);
+        Lee ($1.4$) and Knopp ($0.8$) do not. \\
+    \addlinespace
+    $5$--$70$ (transitional) & $\lesssim 1$
+      & \code{leeOmega}, \code{fuhrmanOmega} ($K_r = 180$) or
+        \code{aupoixOmega}
+      & \code{knoppk} (Lee), \code{kqR} (Fuhrman), \code{aupoixk} (Aupoix)
+      & $\Delta U^+$ within $0.6$ at $\kplus \approx 24$; Knopp $-1.8$.
+        For a Colebrook-type surface, Aupoix pair with the Colebrook
+        correlation. \\
+    \addlinespace
+    $\gtrsim 70$ (fully rough) & $\lesssim 1$
+      & \code{leeOmega}, \code{knoppOmega} or \code{fuhrmanOmega}
+        ($K_r = 180$)
+      & \code{knoppk} (Lee, Knopp), \code{kqR} (Fuhrman)
+      & $\utau$ within $5\,\%$, $u^+$ within $0.5$; Wilcox with \code{kqR}
+        $+21\,\%$. \\
+    \addlinespace
+    $\gtrsim 70$ & $1$ to $y_c^+ \approx 0.54\sqrt{\kplus}$
+      & \code{leeOmega} or \code{knoppOmega}
+      & \code{knoppk}
+      & Insensitive to roughness above $y_c^+$ (viscous bound); Aupoix
+        degrades more slowly ($-0.2\,\%$ at $y_1^+ \approx 10$). \\
+    \addlinespace
+    $\gtrsim 6$ & $20$--$40$
+      & \code{roughOmega}
+      & \code{kqR}
+      & $\nu_t$: \code{nutkRough} with $C_s = 0.33$ ($-2.4$ to
+        $+0.3\,\%$, 16 cells); $C_s = 0.5$ gives $+5$ to $+9\,\%$. \\
+    \addlinespace
+    any & $3$--$20$
+      & --- & ---
+      & No reliable treatment: refine to $y_1^+ \lesssim 1$ or coarsen to
+        $y_1^+ \gtrsim 20$. \\
+    \addlinespace
+    $\gtrsim 70$, $k_w = 0$ & $\lesssim 1$
+      & \code{wilcoxOmega} or \code{fuhrmanOmega} ($K_r = 80$)
+      & \code{fixedValue} 0
+      & Requires $F_3$ with SST ($-2.9$ and $+2.0\,\%$); without it,
+        $-20$ to $-27\,\%$ for every $\omega$ condition. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 % ---------------------------------------------------------------------------
 \section*{Code and data availability}
 
@@ -1514,7 +1587,10 @@ references (see the notes in Section~\ref{sec:models}).
 \label{sec:george2d}
 
 The boundary layers of Section~\ref{sec:george} are computed in two
-dimensions with \code{simpleFoam} and the $k$--$\omega$ SST model. The
+dimensions with \code{pimpleFoam} and the $k$--$\omega$ SST model,
+marched to the steady state with local time stepping (maximum Courant
+number $5$) until the initial residuals fall below $10^{-6}$ for the
+pressure and $10^{-7}$ for $U$, $k$ and $\omega$. The
 domain starts $0.1$~m upstream of the blunt leading edge of the plate
 (symmetry plane), where the measured free-stream velocity $U_e$ is
 imposed with a turbulence intensity of $0.5\,\%$ and $\nu_t/\nu = 10$.

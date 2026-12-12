@@ -31,32 +31,25 @@ All conditions read the equivalent sand-grain roughness height `kn` (m).
 The formulations and their assessment are described in the paper in
 `paper/` (see `paper/README.md`).
 
-Recommended settings:
+Recommended settings (k-omega SST; condition names without the
+`WallFunction` suffix; nut is `calculated` with a zero wall value unless
+stated):
 
- - `fuhrmanOmegaWallFunction`: `kr2 180` with `kqRWallFunction` for k
-   (Fuhrman et al. 2010), `kr2 80` with k = 0, `kr2 60` for the
-   low-Reynolds-number k-omega model of Wilcox (2006). The default is
-   `kr2 100`.
- - `knoppOmegaWallFunction` with `knoppkWallFunction`, and
-   `aupoixOmegaWallFunction` with `aupoixkWallFunction`: use the pairs
-   together, with the same `kn` (and the same `correlation`, `Nikuradse` by
-   default or `Colebrook`, for the Aupoix pair).
- - `wilcoxOmegaWallFunction`, `fuhrmanOmegaWallFunction`,
-   `knoppOmegaWallFunction`, `leeOmegaWallFunction`,
-   `aupoixOmegaWallFunction`: low-Reynolds-number conditions, first cell
-   centre at y+ ~ 1. Knopp and Lee remain within about 5 % on u* up to
-   y+ ~ 5; beyond y+ ~ 10 their viscous bound becomes active and they
-   degrade, then fail on coarser grids.
-   In the rough channel at y+ ~ 1, u* is within 5 % of the measurements
-   with the Fuhrman (`kr2 180`), Knopp, Lee and Aupoix conditions, and
-   overestimated by about 20 % with the Wilcox condition.
- - `roughOmegaWallFunction`: with `nutkRoughWallFunction` (`Cs 0.33`, which
-   gives the Nikuradse roughness length ks/30) and `kqRWallFunction`, on
-   grids with y+ of about 20 to 40.
- - With `kOmegaSST` and k = 0 at the wall, activate the F3 term of
-   Hellsten (1998), available in OpenFOAM: `kOmegaSSTCoeffs { F3 yes; }`.
-   Otherwise the eddy-viscosity limiter cancels most of the roughness
-   effect.
+| ks+ | y+ (first cell) | omega condition | k condition | Comments |
+|---|---|---|---|---|
+| <~ 5 | <~ 1 | `aupoixOmega` (Nikuradse) or `fuhrmanOmega` (`kr2 180`) | `aupoixk` or `kqR` | return to the smooth wall; Lee and Knopp do not |
+| 5-70 | <~ 1 | `leeOmega`, `fuhrmanOmega` (`kr2 180`) or `aupoixOmega` | `knoppk`, `kqR`, `aupoixk` | DeltaU+ within 0.6; Knopp too low by 1.8; Colebrook-type surface: Aupoix pair with `correlation Colebrook` |
+| >~ 70 | <~ 1 | `leeOmega`, `knoppOmega` or `fuhrmanOmega` (`kr2 180`) | `knoppk` (Lee, Knopp), `kqR` (Fuhrman) | u* within 5 %; Wilcox with `kqR` +21 % |
+| >~ 70 | 1 to 0.54 sqrt(ks+) | `leeOmega` or `knoppOmega` | `knoppk` | insensitive to roughness above this bound |
+| >~ 6 | 20-40 | `roughOmega` | `kqR` | nut: `nutkRough` with `Cs 0.33` (within 2.5 %); `Cs 0.5` gives +5 to +9 % |
+| any | 3-20 | - | - | no reliable treatment: refine or coarsen |
+| >~ 70, k = 0 | <~ 1 | `wilcoxOmega` or `fuhrmanOmega` (`kr2 80`) | `fixedValue` 0 | needs `kOmegaSSTCoeffs { F3 yes; }`, otherwise u* is 20-27 % too low |
+
+Give the same `kn` to the k and omega conditions (and the same
+`correlation` for the Aupoix pair). With the low-Reynolds-number k-omega
+model of Wilcox (2006), use `fuhrmanOmegaWallFunction` with `kr2 60`.
+Compute the bed shear stress (Shields number) from the wall shear stress,
+not from k.
 
 Status
 ------
