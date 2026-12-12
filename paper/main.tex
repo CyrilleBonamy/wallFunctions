@@ -66,8 +66,8 @@ models in a one-dimensional rough open-channel flow against
 measurements. In this fully rough case, the Knopp and Lee conditions
 predict the friction velocity within $5\,\%$ and the velocity profile in
 wall units, $u^+$, within $0.5$. The Wilcox-type condition with the
-default coefficient $K_r = 100$ overestimates the friction velocity by
-$21\,\%$, while the coefficient $K_r = 180$ proposed by Fuhrman et al.\
+default coefficient $K_r = 100$, used with a zero-gradient $k$ condition,
+overestimates the friction velocity by $21\,\%$, while the coefficient $K_r = 180$ proposed by Fuhrman et al.\
 for a zero-gradient $k$ condition reduces the error to $2.4\,\%$. We also show that the viscous bound
 of the Knopp and Lee conditions makes them insensitive to roughness when
 the first cell centre lies above $y^+ \approx 0.54\sqrt{\kplus}$.
@@ -281,8 +281,13 @@ Eq.~\eqref{eq:wilcox-generic} with the two-branch function
 \end{equation}
 This is the classical rough-wall function of Wilcox
 \citep{Wilcox1988,Wilcox1998}, as given for instance by \citet[Eq.~7]{Knopp2009},
-who note that it was modified in \citet{Wilcox2006}. It is used with
-$k_w = 0$. The source code formerly attributed it to \citet{Wilcox2006};
+who note that it was modified in \citet{Wilcox2006}. It was formulated
+with $k_w = 0$ for the $k$--$\omega$ model without stress limiter; with
+the SST model this combination requires the $F_3$ term
+(Section~\ref{sec:sensitivity}). In the comparisons of
+Section~\ref{sec:validation} it is used, like the Fuhrman condition, with
+a zero-gradient condition on $k$ (\code{kqRWallFunction}), the usual
+combination in OpenFOAM cases. The source code formerly attributed it to \citet{Wilcox2006};
 the third edition uses instead the continuous form of
 Eq.~\eqref{eq:sr-fuhrman}.
 
@@ -750,7 +755,7 @@ Six simulations are run (\code{tutorials/roughChannel/}). They differ only
 in the bed conditions for $k$, $\omega$ and $\nu_t$, and, for the last one,
 in the grid:
 \begin{itemize}
-  \item \textbf{Wilcox}: \code{wilcoxOmegaWallFunction} + \code{kqRWallFunction} (default $K_r = 100$ in the fully rough regime);
+  \item \textbf{Wilcox}: \code{wilcoxOmegaWallFunction} + \code{kqRWallFunction} (default $K_r = 100$ in the fully rough regime; zero-gradient $k$ instead of the original $k_w = 0$, which is assessed in Section~\ref{sec:sensitivity});
   \item \textbf{Fuhrman}: \code{fuhrmanOmegaWallFunction} with $K_r = 180$ (\code{kr2}) + \code{kqRWallFunction}, the combination of \citet{Fuhrman2010};
   \item \textbf{Knopp}: \code{knoppOmegaWallFunction} + \code{knoppkWallFunction};
   \item \textbf{Lee}: \code{leeOmegaWallFunction} + \code{knoppkWallFunction};
@@ -1320,6 +1325,37 @@ $k_w = 0$ with the SST model requires the $F_3$ term; without it, the
 friction velocity is underestimated by more than $20\,\%$ whatever the
 $\omega$ condition.
 
+\paragraph{Turbulent kinetic energy and bed shear stress.}
+In the logarithmic layer the $k$--$\omega$ model, like most two-equation
+models, imposes $-\overline{u'v'}/k = \sqrt{\beta^*} = 0.30$, i.e.\
+$k^+ = 1/\sqrt{\beta^*} = 3.3$ where the shear stress is $\utau^2$. The
+boundary layers of \citet{George2005} give $-\overline{u'v'}/k \approx
+0.23$ over the smooth and the rough walls alike
+(Section~\ref{sec:george}), and the difference persists in the
+two-dimensional computations (Appendix~\ref{sec:george2d}). It comes from
+the inactive motions, large eddies that contribute to $\overline{u'^2}$
+and $\overline{w'^2}$ but not to the shear stress
+\citep{Bradshaw1967,Townsend1976}, which a single isotropic $k$ linked to
+the shear by a constant ratio cannot represent. The momentum balance is
+not affected, since only $\nu_t = k/\omega$ enters it, and the wall
+conditions cannot correct this ratio: a larger $k_w$ would change $\nu_t$
+near the wall and therefore $\Delta U^+$. The consequence is practical:
+the bed shear stress, or the Shields number, should be computed from the
+wall shear stress (Eq.~\eqref{eq:utau}) and not from $k$. The turbulent
+kinetic energy method used with field and laboratory measurements,
+$\tau_b = C_1 \rho k$ with $C_1 \approx 0.19$--$0.20$
+\citep{Stapleton1995,Kim2000}, applied to the model $k$ (for which
+$\tau/\rho k = 0.30$) would underestimate the bed shear stress by about
+$35\,\%$. Closures written with the wall shear stress and $\nu_t$ are not
+affected: in sedExnerFoam \citep{Renaud2026} the Shields number is
+computed from the wall shear stress and the sediment diffusivity is
+$\nu_t/\mathrm{Sc}$. In SedFoam \citep{Chauchat2017} the turbulent
+dispersion of the particles also uses $\nu_t$; the fluid $k$ enters
+directly the production of granular temperature by the fluid turbulence
+in the kinetic-theory model, but this term matters mainly in the dense
+near-bed layer, which is resolved and is not a logarithmic layer in
+equilibrium, so that the ratio above does not apply there.
+
 \paragraph{Other turbulence models.}
 The $\omega$ conditions apply to any model that solves an equation for
 $\omega$ (\code{kOmega}, \code{kOmegaSST} and its SAS, transition and
@@ -1389,7 +1425,8 @@ include a viscous limiter that restricts them to grids that resolve the
 near-wall region. In a fully rough open-channel flow ($\kplus \approx
 210$--$260$), the Knopp and Lee conditions reproduce the measured velocity
 profile and friction velocity to within $5\,\%$, without tuning. The
-Wilcox condition overestimates the friction velocity by $21\,\%$, which
+Wilcox condition, used with a zero-gradient $k$ condition, overestimates
+the friction velocity by $21\,\%$, which
 corresponds to an effective roughness about 2.4 times too large. The
 Fuhrman condition with the coefficient $K_r = 180$ of
 \citet{Fuhrman2010} reduces this error to $2.4\,\%$. The corrected Lee condition gives the closest
@@ -1412,7 +1449,8 @@ Wilcox condition and the Fuhrman condition with $K_r = 80$ then give
 the friction velocity within $3\,\%$. With $k_w > 0$, $F_3$ has no
 effect in this flow.
 In the rough-wall boundary layers of \citet{George2005}, in air, the same
-ranking holds: the Wilcox condition overestimates the roughness function by
+ranking holds: the Wilcox condition (zero-gradient $k$) overestimates the
+roughness function by
 $1.8$ to $3.2$, the Knopp, Lee and Aupoix-Colebrook conditions reproduce it
 within $0.6$ at $\kplus \approx 281$, and in the transitional regime
 ($\kplus \approx 24$) the Lee, Fuhrman and Aupoix-Nikuradse conditions
