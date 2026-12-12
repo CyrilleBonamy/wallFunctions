@@ -11,7 +11,8 @@ conditions** for the turbulent quantities **k (turbulent kinetic energy)** and
 **omega (specific dissipation rate)** of k-omega models in incompressible
 flows. Developed at **LEGI**, this library extends the native wall functions
 of OpenFOAM (ESI), in which no condition on k or omega depends on the
-roughness height. It has been tested with OpenFOAM v2412 and v2606.
+roughness height. It has been tested with OpenFOAM v2412 and v2606; the
+continuous integration uses v2512.
 
 Available Models
 ----------------
@@ -64,17 +65,18 @@ Recommended settings
 --------------------
 
 For the k-omega SST model. Condition names are given without the
-`WallFunction` suffix; nut is `calculated` with a zero wall value unless
-stated otherwise.
+`WallFunction` suffix; nut is `calculated` (its wall value follows from
+the wall values of k and omega) unless stated otherwise.
 
 | ks+ | y+ (first cell) | omega condition | k condition | Comments |
 |---|---|---|---|---|
 | <~ 5 | <~ 1 | `aupoixOmega` (Nikuradse) or `fuhrmanOmega` (`kr2 180`) | `aupoixk` or `kqR` | return to the smooth wall; Lee and Knopp do not |
 | 5-70 | <~ 1 | `leeOmega`, `fuhrmanOmega` (`kr2 180`) or `aupoixOmega` | `knoppk`, `kqR`, `aupoixk` | DeltaU+ within 0.6; Knopp too low by 1.8; Colebrook-type surface: Aupoix pair with `correlation Colebrook` |
-| >~ 70 | <~ 1 | `leeOmega`, `knoppOmega` or `fuhrmanOmega` (`kr2 180`) | `knoppk` (Lee, Knopp), `kqR` (Fuhrman) | u* within 5 %; Wilcox with `kqR` +21 % |
-| >~ 70 | 1 to 0.54 sqrt(ks+) | `leeOmega` or `knoppOmega` | `knoppk` | insensitive to roughness above this bound |
-| >~ 6 | 20-40 | `roughOmega` | `kqR` | nut: `nutkRough` with `Cs 0.33` (within 2.5 %); `Cs 0.5` gives +5 to +9 % |
-| any | 3-20 | - | - | no reliable treatment: refine or coarsen |
+| >~ 70 | <~ 1 | `leeOmega` or `knoppOmega` | `knoppk` | u* within 5 %, u+ within 0.5 |
+| >~ 70 | <~ 1 | `fuhrmanOmega` (`kr2 180`) | `kqR` | u* within 2.5 %, u+ within 0.7; Wilcox with `kqR` +21 % |
+| >~ 70 | 1 to 0.54 sqrt(ks+) | `leeOmega` or `knoppOmega` | `knoppk` | bound of Knopp (8 at ks+ = 217), about 10 for Lee; insensitive to roughness above it |
+| >~ 6 | 20-40 | `roughOmega` | `kqR` | nut: `nutkRough` with `Cs 0.33` (-2.4 to +0.3 %); the usual `Cs 0.5` gives +5 to +9 % |
+| any | 3-20 | - | - | no reliable wall function: refine below the bound (Knopp, Lee), use Aupoix, or coarsen |
 | >~ 70, k = 0 | <~ 1 | `wilcoxOmega` or `fuhrmanOmega` (`kr2 80`) | `fixedValue` 0 | needs `kOmegaSSTCoeffs { F3 yes; }`, otherwise u* is 20-27 % too low |
 
 Give the same `kn` to the k and omega conditions (and the same
