@@ -116,8 +116,6 @@ SourceFiles
 namespace Foam
 {
 
-class turbulenceModel;
-
 /*---------------------------------------------------------------------------*\
              Class aupoixOmegaWallFunctionFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
@@ -130,7 +128,7 @@ protected:
 
     // Protected data
 
-    //- kn coefficient (roughness)
+    //- Nikuradse-equivalent sand-grain roughness height [m]
     scalar kn_;
 
     //- Roughness function: Nikuradse or Colebrook
@@ -190,9 +188,9 @@ public:
     virtual tmp<fvPatchScalarField> clone() const
     {
         return tmp<fvPatchScalarField>
-            (
-                new aupoixOmegaWallFunctionFvPatchScalarField(*this)
-            );
+        (
+            new aupoixOmegaWallFunctionFvPatchScalarField(*this)
+        );
     }
 
     //- Construct as copy setting internal field reference
@@ -209,9 +207,9 @@ public:
     ) const
     {
         return tmp<fvPatchScalarField>
-            (
-                new aupoixOmegaWallFunctionFvPatchScalarField(*this, iF)
-            );
+        (
+            new aupoixOmegaWallFunctionFvPatchScalarField(*this, iF)
+        );
     }
 
 

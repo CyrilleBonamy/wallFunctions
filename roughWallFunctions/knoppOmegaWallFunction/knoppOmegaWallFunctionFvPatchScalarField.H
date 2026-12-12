@@ -50,16 +50,22 @@ Description
                 \min\left(1, \left(\frac{k_s^+}{60}\right)^{1/4}\right)
         \f]
 
-    with \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ the friction velocity,
+    with \f$u_\tau = \sqrt{(\nu + \nu_t) |\partial U/\partial n|}\f$
+    the friction velocity,
     \f$y\f$ the distance to the wall, \f$\kappa\f$ the von Karman constant
     and \f$C_\mu\f$, \f$\beta_1\f$ the model coefficients.
 
+    The viscous bound \f$6\nu/(\beta_1 y^2)\f$ is the smooth-wall solution
+    evaluated at the first cell centre, the value OpenFOAM's
+    omegaWallFunction uses for the first cell; it is not Menter's wall
+    value \f$60\nu/(\beta_1 \Delta y^2)\f$.
+
     Reference:
     \verbatim
-        Knopp, T., Eisfeld, B., Calvo, J.B. (2009)
+        Knopp, T., Eisfeld, B., Bartolome Calvo, J. (2009)
         "A new extension for k-omega turbulence models to account
          for wall roughness"
-        International Journal of Heat and Fluid Flow
+        International Journal of Heat and Fluid Flow, 30(1), 54-65
     \endverbatim
 
 Usage
@@ -69,6 +75,7 @@ Usage
         Cmu      | model coefficient (beta*)       | no       | 0.09
         kappa    | von Karman constant             | no       | 0.41
         beta1    | model coefficient               | no       | 0.075
+        E        | read and written, not used      | no       | 9.8
     \endtable
 
     Example of the boundary condition specification:
@@ -77,7 +84,7 @@ Usage
     {
         type            knoppOmegaWallFunction;
         kn              9.9e-3;
-        value           uniform 0;
+        value           $internalField;
     }
     \endverbatim
 
@@ -97,8 +104,6 @@ SourceFiles
 namespace Foam
 {
 
-class turbulenceModel;
-
 /*---------------------------------------------------------------------------*\
              Class knoppOmegaWallFunctionFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
@@ -111,7 +116,7 @@ protected:
 
     // Protected data
 
-    //- kn coefficient (roughness)
+    //- Nikuradse-equivalent sand-grain roughness height [m]
     scalar kn_;
 
     //- beta1 coefficient, turbulence model closure constant

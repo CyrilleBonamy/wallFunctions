@@ -80,6 +80,8 @@ Usage
         Property    | Description                     | Required | Default value
         kn          | equivalent sand-grain roughness | yes      |
         Cmu         | model coefficient (beta*)       | no       | 0.09
+        kappa       | read and written, not used      | no       | 0.41
+        E           | read and written, not used      | no       | 9.8
         correlation | Nikuradse or Colebrook          | no       | Nikuradse
     \endtable
 
@@ -90,7 +92,7 @@ Usage
         type            aupoixkWallFunction;
         kn              9.9e-3;
         correlation     Nikuradse;
-        value           uniform 0;
+        value           $internalField;
     }
     \endverbatim
 
@@ -113,8 +115,6 @@ SourceFiles
 namespace Foam
 {
 
-class turbulenceModel;
-
 /*---------------------------------------------------------------------------*\
              Class aupoixkWallFunctionFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
@@ -127,7 +127,7 @@ protected:
 
     // Protected data
 
-    //- kn coefficient (roughness)
+    //- Nikuradse-equivalent sand-grain roughness height [m]
     scalar kn_;
 
     //- Roughness function: Nikuradse or Colebrook
@@ -190,9 +190,9 @@ public:
     virtual tmp<fvPatchScalarField> clone() const
     {
         return tmp<fvPatchScalarField>
-            (
-                new aupoixkWallFunctionFvPatchScalarField(*this)
-            );
+        (
+            new aupoixkWallFunctionFvPatchScalarField(*this)
+        );
     }
 
     //- Construct as copy setting internal field reference
@@ -209,9 +209,9 @@ public:
     ) const
     {
         return tmp<fvPatchScalarField>
-            (
-                new aupoixkWallFunctionFvPatchScalarField(*this, iF)
-            );
+        (
+            new aupoixkWallFunctionFvPatchScalarField(*this, iF)
+        );
     }
 
 

@@ -62,9 +62,11 @@ Description
     The viscous contribution \f$6\nu/(\beta_1 y^2)\f$ is unchanged. For
     \f$k_s \to 0\f$ the condition reduces to omegaWallFunction.
 
-    Use it with nutkRoughWallFunction for nut (Cs = 0.33 makes its fully
-    rough log law, \f$u^+ = \kappa^{-1}\ln(E y^+/(C_s k_s^+))\f$ with
-    E = 9.8, consistent with \f$y_0 = k_s/30\f$) and kqRWallFunction for k.
+    Use it with nutkRoughWallFunction for nut and kqRWallFunction for k.
+    With E = 9.8, Cs = 0.33 makes the fully rough log law of
+    nutkRoughWallFunction, \f$u^+ = \kappa^{-1}\ln(E y^+/(C_s k_s^+))\f$,
+    match Nikuradse's \f$y_0 = k_s/30\f$; Cs = 0.29 would match
+    \f$\tilde{d}_0 = 0.03 k_s\f$ exactly (the two differ by 0.27 in u+).
 
     Reference:
     \verbatim

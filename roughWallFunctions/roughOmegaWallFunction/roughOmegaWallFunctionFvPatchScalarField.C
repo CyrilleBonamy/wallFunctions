@@ -2,8 +2,12 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2026 LEGI
+    \\  /    A nd           | www.openfoam.com
      \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016, 2019 OpenFOAM Foundation
+    Copyright (C) 2017-2024 OpenCFD Ltd.
+    Copyright (C) 2026 LEGI
 -------------------------------------------------------------------------------
 License
     This file is part of the roughWallFunctions library, an extension of
@@ -25,7 +29,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "roughOmegaWallFunctionFvPatchScalarField.H"
-#include "turbulenceModel.H"
 #include "roughWallFunctionTools.H"
 #include "addToRunTimeSelectionTable.H"
 
@@ -218,7 +221,9 @@ roughOmegaWallFunctionFvPatchScalarField
     omegaWallFunctionFvPatchScalarField(p, iF, dict),
     kn_(roughWall::readKn(dict)),
     blending_(dict)
-{}
+{
+    roughWall::checkWallPatch(patch());
+}
 
 
 Foam::roughOmegaWallFunctionFvPatchScalarField::
@@ -253,8 +258,10 @@ roughOmegaWallFunctionFvPatchScalarField
 
 void Foam::roughOmegaWallFunctionFvPatchScalarField::write(Ostream& os) const
 {
+    fvPatchField<scalar>::write(os);
     os.writeEntry("kn", kn_);
-    omegaWallFunctionFvPatchScalarField::write(os);
+    writeLocalEntries(os);
+    fvPatchField<scalar>::writeValueEntry(os);
 }
 
 

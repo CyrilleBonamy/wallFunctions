@@ -24,7 +24,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "leeOmegaWallFunctionFvPatchScalarField.H"
-#include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
 #include "roughWallFunctionTools.H"
@@ -148,7 +147,7 @@ void leeOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     const scalar sqrtBetaStar = sqrt(wallCoeffs_.Cmu());
     const scalar kappa = wallCoeffs_.kappa();
 
-    // first cell center distance to wall patch
+    // first cell centre distance to wall patch
     const scalarField& y = turbModel.y()[patchi];
 
     // fluid kinematic viscosity
@@ -160,24 +159,23 @@ void leeOmegaWallFunctionFvPatchScalarField::updateCoeffs()
         roughWall::frictionVelocity(turbModel, patchi);
     const scalarField& utauw = tutauw();
 
-    scalar smallVal = SMALL;
-
     // Set omega
     forAll(utauw, facei)
     {
         const scalar utau = utauw[facei];
         // roughness Reynolds number
-        scalar knPlus = kn_*utau/nuw[facei];
+        const scalar knPlus = kn_*utau/nuw[facei];
 
-        // modified hydrodynamical roughness
+        // modified hydrodynamic roughness
         const scalar d0Tilde = roughWall::d0Tilde(kn_, knPlus);
 
         // omega value on face, Lee (2018): average over [0, y] of the
         // rough log-layer solution utau/(sqrt(betaStar) kappa (y + d0))
-        newOmegaValues[facei] = min(
-            (utau * Foam::log(1 + y[facei]/(d0Tilde + smallVal))) / (
-                sqrtBetaStar * kappa * y[facei]),
-            6 * nuw[facei] / (beta1_ * sqr(y[facei]))
+        newOmegaValues[facei] = min
+        (
+            utau*Foam::log(1 + y[facei]/(d0Tilde + SMALL))
+           /(sqrtBetaStar*kappa*y[facei]),
+            6*nuw[facei]/(beta1_*sqr(y[facei]))
         );
     }
     this->operator==(newOmegaValues);
@@ -188,8 +186,9 @@ void leeOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 
 void leeOmegaWallFunctionFvPatchScalarField::write(Ostream& os) const
 {
+    fvPatchField<scalar>::write(os);
     writeLocalEntries(os);
-    fixedValueFvPatchField<scalar>::write(os);
+    fvPatchField<scalar>::writeValueEntry(os);
 }
 
 

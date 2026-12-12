@@ -35,9 +35,10 @@ Description
             \omega_w = \frac{u_\tau^2}{\nu}\, S_R
         \f]
 
-    where \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ is the friction
-    velocity and the non-dimensional roughness correction \f$S_R\f$ depends
-    on the roughness Reynolds number \f$k_s^+ = k_s u_\tau / \nu\f$:
+    where \f$u_\tau = \sqrt{(\nu + \nu_t) |\partial U/\partial n|}\f$
+    is the friction velocity and the non-dimensional roughness correction
+    \f$S_R\f$ depends on the roughness Reynolds number
+    \f$k_s^+ = k_s u_\tau / \nu\f$:
 
         \f[
             S_R = \left(\frac{k_{r1}}{k_s^+}\right)^2 \quad k_s^+ \le 5
@@ -56,6 +57,7 @@ Description
         "Physically-consistent wall boundary conditions for the k-omega
          turbulence model", Journal of Hydraulic Research, 48(6), 793-800
         Wilcox, D.C. (2006) "Turbulence Modeling for CFD", 3rd edition
+    \endverbatim
 
     kr2 is the rough-wall coefficient Kr: Wilcox (2006) suggests 100 (the
     default); Fuhrman et al. (2010) use 80 with k = 0 at the wall and 180
@@ -63,7 +65,6 @@ Description
     p. 208) gives Kr = 60 for the low-Reynolds-number (transitional)
     version of his k-omega model (see Williams & Fuhrman 2016, Coastal
     Engineering, doi:10.1016/j.coastaleng.2015.12.002).
-    \endverbatim
 
 Usage
     \table
@@ -79,7 +80,7 @@ Usage
     {
         type            fuhrmanOmegaWallFunction;
         kn              9.9e-3;
-        value           uniform 0;
+        value           $internalField;
     }
     \endverbatim
 
@@ -98,8 +99,6 @@ SourceFiles
 namespace Foam
 {
 
-class turbulenceModel;
-
 /*---------------------------------------------------------------------------*\
              Class fuhrmanOmegaWallFunctionFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
@@ -112,7 +111,7 @@ protected:
 
     // Protected data
 
-        //- kn coefficient (roughness)
+        //- Nikuradse-equivalent sand-grain roughness height [m]
         scalar kn_;
 
         //- kr1 empirical coefficient (hydraulically smooth regime)

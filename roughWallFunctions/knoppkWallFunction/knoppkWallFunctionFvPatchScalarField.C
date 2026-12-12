@@ -24,7 +24,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "knoppkWallFunctionFvPatchScalarField.H"
-#include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
 #include "roughWallFunctionTools.H"
@@ -125,7 +124,6 @@ knoppkWallFunctionFvPatchScalarField
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-
 void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
 {
     if (updated())
@@ -156,12 +154,10 @@ void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
     {
         const scalar utau = utauw[facei];
         // roughness Reynolds number
-        scalar knPlus = kn_*utau/nuw[facei];
+        const scalar knPlus = kn_*utau/nuw[facei];
 
         // new value for k on patch face, Knopp et al. (2009)
-        newkValues[facei] =
-            min(scalar(1), knPlus / 90)
-            * sqr(utau) / sqrtBetaStar;
+        newkValues[facei] = min(scalar(1), knPlus/90)*sqr(utau)/sqrtBetaStar;
     }
     this->operator==(newkValues);
 
@@ -171,8 +167,9 @@ void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
 
 void knoppkWallFunctionFvPatchScalarField::write(Ostream& os) const
 {
+    fvPatchField<scalar>::write(os);
     writeLocalEntries(os);
-    fixedValueFvPatchField<scalar>::write(os);
+    fvPatchField<scalar>::writeValueEntry(os);
 }
 
 

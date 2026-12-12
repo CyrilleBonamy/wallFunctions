@@ -24,7 +24,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "wilcoxOmegaWallFunctionFvPatchScalarField.H"
-#include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
 #include "roughWallFunctionTools.H"
@@ -120,7 +119,6 @@ wilcoxOmegaWallFunctionFvPatchScalarField
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-
 void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 {
     if (updated())
@@ -151,18 +149,11 @@ void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     forAll(utauw, facei)
     {
         const scalar utau = utauw[facei];
-        scalar knplus = max(kn_*utau/nuw[facei], knplusMin);
-        scalar SR = 0e0;
-        if (knplus<=25e0)
-          {
-            SR = pow(50e0/knplus, 2);
-          }
-        else
-          {
-            SR = 100e0/knplus;
-          }
+        const scalar knplus = max(kn_*utau/nuw[facei], knplusMin);
+        const scalar SR =
+            knplus <= 25 ? sqr(50/knplus) : 100/knplus;
 
-        newOmegaValues[facei] = pow(utau, 2) * SR / nuw[facei];
+        newOmegaValues[facei] = sqr(utau)*SR/nuw[facei];
     }
     this->operator==(newOmegaValues);
 
@@ -172,8 +163,9 @@ void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 
 void wilcoxOmegaWallFunctionFvPatchScalarField::write(Ostream& os) const
 {
+    fvPatchField<scalar>::write(os);
     writeLocalEntries(os);
-    fixedValueFvPatchField<scalar>::write(os);
+    fvPatchField<scalar>::writeValueEntry(os);
 }
 
 

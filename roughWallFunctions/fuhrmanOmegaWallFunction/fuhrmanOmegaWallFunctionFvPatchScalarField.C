@@ -24,7 +24,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "fuhrmanOmegaWallFunctionFvPatchScalarField.H"
-#include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
 #include "roughWallFunctionTools.H"
@@ -41,8 +40,8 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::writeLocalEntries(Ostream& os)
 const
 {
     os.writeEntry("kn", kn_);
-    os.writeEntry("kr1", kr1_);
-    os.writeEntry("kr2", kr2_);
+    os.writeEntryIfDifferent<scalar>("kr1", 200, kr1_);
+    os.writeEntryIfDifferent<scalar>("kr2", 100, kr2_);
 }
 
 
@@ -130,7 +129,6 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-
 void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 {
     if (updated())
@@ -161,18 +159,14 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     forAll(utauw, facei)
     {
         const scalar utau = utauw[facei];
-        scalar knplus = max(kn_*utau/nuw[facei], knplusMin);
-        scalar SR = 0e0;
-        if (knplus<=5e0)
-        {
-            SR = pow(kr1_/knplus, 2);
-        }
-        else
-        {
-            SR = kr2_/knplus + (pow(kr1_/knplus, 2)-kr2_/knplus)*exp(5-knplus);
-        }
+        const scalar knplus = max(kn_*utau/nuw[facei], knplusMin);
+        const scalar SRsmooth = sqr(kr1_/knplus);
+        const scalar SR =
+            knplus <= 5
+          ? SRsmooth
+          : kr2_/knplus + (SRsmooth - kr2_/knplus)*exp(5 - knplus);
 
-        newOmegaValues[facei] = pow(utau, 2)*SR/nuw[facei];
+        newOmegaValues[facei] = sqr(utau)*SR/nuw[facei];
     }
     this->operator==(newOmegaValues);
 
@@ -182,8 +176,9 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 
 void fuhrmanOmegaWallFunctionFvPatchScalarField::write(Ostream& os) const
 {
+    fvPatchField<scalar>::write(os);
     writeLocalEntries(os);
-    fixedValueFvPatchField<scalar>::write(os);
+    fvPatchField<scalar>::writeValueEntry(os);
 }
 
 

@@ -35,9 +35,10 @@ Description
             \omega_w = \frac{u_\tau^2}{\nu}\, S_R
         \f]
 
-    where \f$u_\tau = \sqrt{(\nu + \nu_t) |\nabla U|}\f$ is the friction
-    velocity and the non-dimensional roughness correction \f$S_R\f$ depends
-    on the roughness Reynolds number \f$k_s^+ = k_s u_\tau / \nu\f$:
+    where \f$u_\tau = \sqrt{(\nu + \nu_t) |\partial U/\partial n|}\f$
+    is the friction velocity and the non-dimensional roughness correction
+    \f$S_R\f$ depends on the roughness Reynolds number
+    \f$k_s^+ = k_s u_\tau / \nu\f$:
 
         \f[
             S_R = \left(\frac{50}{k_s^+}\right)^2 \quad k_s^+ \le 25
@@ -67,7 +68,7 @@ Usage
     {
         type            wilcoxOmegaWallFunction;
         kn              9.9e-3;
-        value           uniform 0;
+        value           $internalField;
     }
     \endverbatim
 
@@ -86,8 +87,6 @@ SourceFiles
 namespace Foam
 {
 
-class turbulenceModel;
-
 /*---------------------------------------------------------------------------*\
              Class wilcoxOmegaWallFunctionFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
@@ -100,7 +99,7 @@ protected:
 
     // Protected data
 
-        //- kn coefficient (roughness)
+        //- Nikuradse-equivalent sand-grain roughness height [m]
         scalar kn_;
 
     // Protected Member Functions

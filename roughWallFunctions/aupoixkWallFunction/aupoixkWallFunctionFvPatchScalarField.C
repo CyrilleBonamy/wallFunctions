@@ -24,7 +24,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "aupoixkWallFunctionFvPatchScalarField.H"
-#include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
 #include "roughWallFunctionTools.H"
@@ -156,7 +155,6 @@ aupoixkWallFunctionFvPatchScalarField
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-
 void aupoixkWallFunctionFvPatchScalarField::updateCoeffs()
 {
     if (updated())
@@ -187,7 +185,7 @@ void aupoixkWallFunctionFvPatchScalarField::updateCoeffs()
     {
         const scalar utau = utauw[facei];
         // roughness Reynolds number
-        scalar knPlus = kn_*utau/nuw[facei];
+        const scalar knPlus = kn_*utau/nuw[facei];
 
         // new value for k on patch face, Aupoix (2015)
         newkValues[facei] = wallValuePlus(knPlus)*sqr(utau)/sqrtBetaStar;
@@ -200,8 +198,9 @@ void aupoixkWallFunctionFvPatchScalarField::updateCoeffs()
 
 void aupoixkWallFunctionFvPatchScalarField::write(Ostream& os) const
 {
+    fvPatchField<scalar>::write(os);
     writeLocalEntries(os);
-    fixedValueFvPatchField<scalar>::write(os);
+    fvPatchField<scalar>::writeValueEntry(os);
 }
 
 

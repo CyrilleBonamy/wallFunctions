@@ -40,7 +40,8 @@ Description
 
     \vartable
         k_s^+  | roughness Reynolds number, \f$k_s u_\tau / \nu\f$
-        u_\tau | friction velocity, \f$\sqrt{(\nu + \nu_t) |\nabla U|}\f$
+        u_\tau | friction velocity,
+                 \f$\sqrt{(\nu + \nu_t) |\partial U/\partial n|}\f$
         C_\mu  | model coefficient (used for \f$\beta^*\f$), 0.09
     \endvartable
 
@@ -49,7 +50,7 @@ Description
         Knopp, T., Eisfeld, B., Bartolome Calvo, J. (2009)
         "A new extension for k-omega turbulence models to account
          for wall roughness"
-        International Journal of Heat and Fluid Flow
+        International Journal of Heat and Fluid Flow, 30(1), 54-65
     \endverbatim
 
 Usage
@@ -57,6 +58,8 @@ Usage
         Property | Description                     | Required | Default value
         kn       | equivalent sand-grain roughness | yes      |
         Cmu      | model coefficient (beta*)       | no       | 0.09
+        kappa    | read and written, not used      | no       | 0.41
+        E        | read and written, not used      | no       | 9.8
     \endtable
 
     Example of the boundary condition specification:
@@ -65,7 +68,7 @@ Usage
     {
         type            knoppkWallFunction;
         kn              9.9e-3;
-        value           uniform 0;
+        value           $internalField;
     }
     \endverbatim
 
@@ -85,8 +88,6 @@ SourceFiles
 namespace Foam
 {
 
-class turbulenceModel;
-
 /*---------------------------------------------------------------------------*\
              Class knoppkWallFunctionFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
@@ -99,7 +100,7 @@ protected:
 
     // Protected data
 
-    //- kn coefficient (roughness)
+    //- Nikuradse-equivalent sand-grain roughness height [m]
     scalar kn_;
 
     //- Wall-function coefficients
@@ -156,9 +157,9 @@ public:
     virtual tmp<fvPatchScalarField> clone() const
     {
         return tmp<fvPatchScalarField>
-            (
-                new knoppkWallFunctionFvPatchScalarField(*this)
-            );
+        (
+            new knoppkWallFunctionFvPatchScalarField(*this)
+        );
     }
 
     //- Construct as copy setting internal field reference
@@ -175,9 +176,9 @@ public:
     ) const
     {
         return tmp<fvPatchScalarField>
-            (
-                new knoppkWallFunctionFvPatchScalarField(*this, iF)
-            );
+        (
+            new knoppkWallFunctionFvPatchScalarField(*this, iF)
+        );
     }
 
 
