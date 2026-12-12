@@ -68,7 +68,7 @@ Description
 Usage
     \table
         Property | Description                     | Required | Default value
-        kn       | equivalent sand-grain roughness | no       | 1e-6
+        kn       | equivalent sand-grain roughness | yes      |
         kr1      | coefficient, smooth regime      | no       | 200
         kr2      | coefficient, fully rough regime | no       | 100
     \endtable

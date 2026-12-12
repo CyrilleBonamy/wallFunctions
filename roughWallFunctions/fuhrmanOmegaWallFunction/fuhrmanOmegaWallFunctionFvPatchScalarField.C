@@ -104,16 +104,16 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
-    kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
-    kr1_(dict.lookupOrDefault<scalar>("kr1", 200e0)),
-    kr2_(dict.lookupOrDefault<scalar>("kr2", 100e0))
+    kn_(dict.get<scalar>("kn")),
+    kr1_(dict.getOrDefault<scalar>("kr1", 200e0)),
+    kr2_(dict.getOrDefault<scalar>("kr2", 100e0))
 {
     if (kn_ < 0)
     {
-        FatalErrorInFunction
-            << "Roughness height kn must be positive, current value: " << kn_
-            << nl
-            << abort(FatalError);
+        FatalIOErrorInFunction(dict)
+            << "Roughness height kn must be non-negative, current value: "
+            << kn_ << nl
+            << exit(FatalIOError);
     }
 
     checkType();

@@ -58,7 +58,7 @@ Description
 Usage
     \table
         Property | Description                     | Required | Default value
-        kn       | equivalent sand-grain roughness | no       | 1e-6
+        kn       | equivalent sand-grain roughness | yes      |
     \endtable
 
     Example of the boundary condition specification:

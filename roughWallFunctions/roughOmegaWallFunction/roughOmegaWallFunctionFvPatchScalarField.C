@@ -213,7 +213,7 @@ roughOmegaWallFunctionFvPatchScalarField
 )
 :
     omegaWallFunctionFvPatchScalarField(p, iF),
-    kn_(0),
+    kn_(1e-6),
     blending_()
 {}
 
@@ -227,15 +227,15 @@ roughOmegaWallFunctionFvPatchScalarField
 )
 :
     omegaWallFunctionFvPatchScalarField(p, iF, dict),
-    kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
+    kn_(dict.get<scalar>("kn")),
     blending_(dict)
 {
     if (kn_ < 0)
     {
-        FatalErrorInFunction
-            << "Roughness height kn must be positive, current value: " << kn_
-            << nl
-            << abort(FatalError);
+        FatalIOErrorInFunction(dict)
+            << "Roughness height kn must be non-negative, current value: "
+            << kn_ << nl
+            << exit(FatalIOError);
     }
 }
 

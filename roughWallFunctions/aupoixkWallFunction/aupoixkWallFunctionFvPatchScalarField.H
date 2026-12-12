@@ -71,13 +71,15 @@ Description
 
     The wall values of k and omega are to be used together
     (aupoixkWallFunction and aupoixOmegaWallFunction, with the same kn and
-    correlation), with the k-omega SST model. The correlations were
-    calibrated with kappa = 0.40 and Cmu = 0.09.
+    correlation), with the k-omega SST model. The Nikuradse correlation
+    targets a roughness function written with kappa = 0.40; Grigson's
+    representation of the Colebrook data uses kappa = 0.41.
 
 Usage
     \table
         Property    | Description                     | Required | Default value
-        kn          | equivalent sand-grain roughness | no       | 1e-6
+        kn          | equivalent sand-grain roughness | yes      |
+        Cmu         | model coefficient (beta*)       | no       | 0.09
         correlation | Nikuradse or Colebrook          | no       | Nikuradse
     \endtable
 

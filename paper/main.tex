@@ -256,14 +256,16 @@ Table~\ref{tab:models} summarises the eight conditions.
 
 \begin{table}[ht]
   \centering
-  \caption{Boundary conditions provided by \code{roughWallFunctions}.}
+  \caption{Boundary conditions provided by \code{roughWallFunctions}. The
+  roughness \code{kn} is required; optional parameters are given with
+  their default value (\code{correlation}: Nikuradse).}
   \label{tab:models}
   \small
   \begin{tabular}{lllll}
     \toprule
     OpenFOAM type & Field & Reference & Parameters (default) & $y_1$-dep. \\
     \midrule
-    \code{wilcoxOmegaWallFunction}  & $\omega$ & \citet{Wilcox1998} & \code{kn} ($10^{-6}$) & no \\
+    \code{wilcoxOmegaWallFunction}  & $\omega$ & \citet{Wilcox1998} & \code{kn} & no \\
     \code{fuhrmanOmegaWallFunction} & $\omega$ & \citet{Fuhrman2010} & \code{kn}, \code{kr1} (200), \code{kr2} (100) & no \\
     \code{knoppOmegaWallFunction}   & $\omega$ & \citet{Knopp2009} & \code{kn}, \code{beta1} (0.075) & yes \\
     \code{leeOmegaWallFunction}     & $\omega$ & \citet{Lee2018} & \code{kn}, \code{beta1} (0.075) & yes \\
@@ -1632,9 +1634,13 @@ output time. For \code{roughOmegaWallFunction}, the test uses a grid of
 16 cells with $y_1^+ \approx 29$ and compares the value of $\omega$ in the
 first cell with Eq.~\eqref{eq:omega-roughlog} blended with the viscous
 value, computed from $k_1$; the relative difference is
-$5\times10^{-14}$. The Aupoix test checks the wall values of $k$ and
-$\omega$ for the correlation set in the case, and was run with both. The
-six tests (\code{tests/}) run in the continuous
+$5\times10^{-14}$. The Aupoix tests check the wall values of $k$ and
+$\omega$ with each correlation. These cases are fully rough
+($\kplus \approx 220$); three more cases with $k_s = 0.3$~mm
+($\kplus \approx 3$--$5$) check the transitional branches of the
+Wilcox and Fuhrman functions, the Knopp value of $k_w$ below its fully
+rough value and the viscous bound of Eq.~\eqref{eq:omega-knopp}, which
+is active there. The ten tests (\code{tests/}) run in the continuous
 integration of the repository.
 
 This procedure checks that the C++ implementation matches the intended

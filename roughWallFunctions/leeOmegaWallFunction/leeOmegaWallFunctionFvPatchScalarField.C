@@ -55,6 +55,7 @@ const
 {
     os.writeEntry("kn", kn_);
     os.writeEntryIfDifferent<scalar>("beta1", 0.075, beta1_);
+    wallCoeffs_.writeEntries(os);
 }
 
 
@@ -105,17 +106,17 @@ leeOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
-    kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
+    kn_(dict.get<scalar>("kn")),
     d0_(0.03*kn_),
     beta1_(dict.getOrDefault<scalar>("beta1", 0.075)),
     wallCoeffs_(dict)
 {
     if (kn_ < 0)
     {
-        FatalErrorInFunction
-            << "Roughness height kn must be positive, current value: " << kn_
-            << nl
-            << abort(FatalError);
+        FatalIOErrorInFunction(dict)
+            << "Roughness height kn must be non-negative, current value: "
+            << kn_ << nl
+            << exit(FatalIOError);
     }
 
     checkType();
@@ -174,9 +175,9 @@ void leeOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 
     const label patchi = patch().index();
 
-    // access betaStar constant from turbulence model
+    // Cmu (= betaStar) and kappa: wall-function coefficients of this
+    // condition (keywords Cmu, kappa; defaults 0.09, 0.41)
     const scalar sqrtBetaStar = sqrt(wallCoeffs_.Cmu());
-    // access von Karman constant from turbulence model
     const scalar kappa = wallCoeffs_.kappa();
 
     // first cell center distance to wall patch

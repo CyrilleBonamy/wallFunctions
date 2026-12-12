@@ -46,7 +46,7 @@ Description
 
     Reference:
     \verbatim
-        Knopp, T., Eisfeld, B. (2010)
+        Knopp, T., Eisfeld, B., Bartolome Calvo, J. (2009)
         "A new extension for k-omega turbulence models to account
          for wall roughness"
         International Journal of Heat and Fluid Flow
@@ -55,7 +55,8 @@ Description
 Usage
     \table
         Property | Description                     | Required | Default value
-        kn       | equivalent sand-grain roughness | no       | 1e-6
+        kn       | equivalent sand-grain roughness | yes      |
+        Cmu      | model coefficient (beta*)       | no       | 0.09
     \endtable
 
     Example of the boundary condition specification:

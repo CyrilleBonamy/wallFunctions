@@ -55,6 +55,7 @@ const
 {
     os.writeEntry("kn", kn_);
     os.writeEntry("correlation", correlation_);
+    wallCoeffs_.writeEntries(os);
 }
 
 
@@ -129,7 +130,7 @@ aupoixkWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
-    kn_(dict.getOrDefault<scalar>("kn", 1e-6)),
+    kn_(dict.get<scalar>("kn")),
     correlation_(dict.getOrDefault<word>("correlation", "Nikuradse")),
     wallCoeffs_(dict)
 {
@@ -143,10 +144,10 @@ aupoixkWallFunctionFvPatchScalarField
 
     if (kn_ < 0)
     {
-        FatalErrorInFunction
-            << "Roughness height kn must be positive, current value: " << kn_
-            << nl
-            << abort(FatalError);
+        FatalIOErrorInFunction(dict)
+            << "Roughness height kn must be non-negative, current value: "
+            << kn_ << nl
+            << exit(FatalIOError);
     }
 
     checkType();
@@ -205,7 +206,8 @@ void aupoixkWallFunctionFvPatchScalarField::updateCoeffs()
 
     const label patchi = patch().index();
 
-    // access betaStar coefficient from turbulence model
+    // Cmu (= betaStar): wall-function coefficient of this condition
+    // (keyword Cmu, default 0.09)
     const scalar sqrtBetaStar = sqrt(wallCoeffs_.Cmu());
 
     const tmp<scalarField> tnuw = turbModel.nu(patchi);

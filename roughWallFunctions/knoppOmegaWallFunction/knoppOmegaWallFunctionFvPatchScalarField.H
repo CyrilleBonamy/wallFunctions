@@ -65,7 +65,9 @@ Description
 Usage
     \table
         Property | Description                     | Required | Default value
-        kn       | equivalent sand-grain roughness | no       | 1e-6
+        kn       | equivalent sand-grain roughness | yes      |
+        Cmu      | model coefficient (beta*)       | no       | 0.09
+        kappa    | von Karman constant             | no       | 0.41
         beta1    | model coefficient               | no       | 0.075
     \endtable
 
