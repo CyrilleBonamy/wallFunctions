@@ -1,0 +1,11 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+
+# Remove the mesh
+foamCleanPolyMesh
+
+# Remove time folders
+foamListTimes -rm -time 0: -withZero
+
+rm -rf postProcessing
+rm -f log log.*

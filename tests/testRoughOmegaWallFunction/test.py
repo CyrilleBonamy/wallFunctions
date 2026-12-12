@@ -8,6 +8,7 @@ import re
 import numpy as np
 from fluidfoam import readof as rdf
 import os
+import sys
 
 print(" --- running test rough channel roughOmegaWallFunction --- ")
 
@@ -15,7 +16,10 @@ success = True
 tolOm = 1e-3
 
 kn = float(re.search(r"kn\s+([^;]+);", open("0_org/omega").read()).group(1))
-nuF = 9.6e-7  # water kinematic viscosity
+nuF = float(  # kinematic viscosity
+    re.search(r"^nu\b.*?([-+.\deE]+)\s*;",
+              open("constant/transportProperties").read(),
+              re.M).group(1))
 Cmu = 0.09  # constant of the model
 beta1 = 0.075  # constant of the model
 kappa = 0.41  # von Karman constant
@@ -49,6 +53,8 @@ def omegaRoughLog(k1, y1):
 
 foamTimes = os.popen("foamListTimes").read()
 timeList = foamTimes.split("\n")[:-1]
+if not timeList:
+    sys.exit("no time directory: run ./Allrun first")
 
 Xmesh, Ymesh, Zmesh = rdf.readmesh("./", verbose=False)
 y1 = Zmesh[0]  # first cell centre distance to wall
@@ -64,7 +70,7 @@ for i, time in enumerate(timeList[-3:]):
 
 relErrOm = np.abs(omCell - omRef) / omRef
 
-if np.any(relErrOm > tolOm):
+if not np.all(relErrOm <= tolOm):
     success = False
     print(
         "ERROR! omega values OpenFOAM and "
@@ -74,4 +80,4 @@ if np.any(relErrOm > tolOm):
 else:
     print(f"omega value OK, maximum relative error {np.max(relErrOm)}")
 
-assert success
+sys.exit(0 if success else 1)

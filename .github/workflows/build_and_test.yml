@@ -15,13 +15,13 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y git
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Build roughWallFunctions
         run: |
           shopt -s expand_aliases && source /openfoam/bash.rc &&
-          export FOAM_USER_LIBBIN=$FOAM_SITE_LIBBIN && ./Allwmake -prefix=group
+          export FOAM_USER_LIBBIN=$FOAM_SITE_LIBBIN && ./Allwmake
       - uses: actions/upload-artifact@v4.4.3
         with:
           name: roughWallFunctions-binary
@@ -39,7 +39,7 @@ jobs:
           source /home/sudofoam/pyenv/bin/activate
           pip3 install fluidfoam
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - uses: actions/download-artifact@v4.1.8
@@ -50,54 +50,20 @@ jobs:
         run: chmod a+x -R *
         working-directory: /usr/lib/openfoam/openfoam2512/site
 
-      - name: Test Wilcox 1D channel
+      - name: Run the verification tests (tests/listTests.txt)
         run: |
           source /openfoam/bash.rc
           source /home/sudofoam/pyenv/bin/activate
           sudo chmod -R a+rwX tests
-          cd tests/testWilcoxOmegaWallFunction
-          runuser -u sudofoam -- ./Allrun
-          python3 test.py
-
-      - name: Test Fuhrman 1D channel
-        run: |
-          source /openfoam/bash.rc
-          source /home/sudofoam/pyenv/bin/activate
-          cd tests/testFuhrmanOmegaWallFunction
-          runuser -u sudofoam -- ./Allrun
-          python3 test.py
-
-      - name: Test Knopp 1D channel
-        run: |
-          source /openfoam/bash.rc
-          source /home/sudofoam/pyenv/bin/activate
-          cd tests/testKnoppWallFunctions
-          runuser -u sudofoam -- ./Allrun
-          python3 test.py
-
-      - name: Test Lee 1D channel
-        run: |
-          source /openfoam/bash.rc
-          source /home/sudofoam/pyenv/bin/activate
-          cd tests/testLeeOmegaWallFunction
-          runuser -u sudofoam -- ./Allrun
-          python3 test.py
-
-      - name: Test Aupoix 1D channel
-        run: |
-          source /openfoam/bash.rc
-          source /home/sudofoam/pyenv/bin/activate
-          cd tests/testAupoixWallFunctions
-          runuser -u sudofoam -- ./Allrun
-          python3 test.py
-
-      - name: Test roughOmega 1D channel
-        run: |
-          source /openfoam/bash.rc
-          source /home/sudofoam/pyenv/bin/activate
-          cd tests/testRoughOmegaWallFunction
-          runuser -u sudofoam -- ./Allrun
-          python3 test.py
+          cd tests
+          failed=0
+          for t in $(cat listTests.txt); do
+            echo "::group::$t"
+            (cd "$t" && runuser -u sudofoam -- ./Allrun && python3 test.py) \
+              || { echo "::error::$t failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit $failed
 
 
   checkstyle:
@@ -106,10 +72,10 @@ jobs:
       - name: Install vera++
         run: sudo apt-get update && sudo apt-get install -y vera++
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Pull submodules
         run: |
-          git submodule init && git submodule update --remote
+          git submodule update --init
       - name: Check style
         run: |
           shopt -s expand_aliases && ./foamStyleCheck/checkStyle
@@ -118,6 +84,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Python Style Checker
         uses: andymckay/pycodestyle-action@0.1.3

@@ -1,4 +1,5 @@
 #!/bin/sh
+cd "${0%/*}" || exit 1  # run from this directory
 
 nTests=0  # number of test
 failedTests=0  # counter for failed tests
@@ -14,7 +15,7 @@ do
     nTests=$(( nTests + 1 ))
     echo ""
     echo "path: " $path
-    cd $path
+    cd "$path" || { failedTests=$(( failedTests + 1 )); continue; }
     ./Allrun > /dev/null 2>&1
     allrunStatus=$?
 

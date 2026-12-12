@@ -7,6 +7,7 @@ import re
 import numpy as np
 from fluidfoam import readof as rdf
 import os
+import sys
 
 print(" --- running test rough channel wilcoxOmegaWallFunction --- ")
 
@@ -15,7 +16,10 @@ tolOm = 1e-3
 
 # equivalent roughness length
 kn = float(re.search(r"kn\s+([^;]+);", open("0_org/omega").read()).group(1))
-nuF = 9.6e-7  # water kinematic viscosity
+nuF = float(  # kinematic viscosity
+    re.search(r"^nu\b.*?([-+.\deE]+)\s*;",
+              open("constant/transportProperties").read(),
+              re.M).group(1))
 betaK = 0.09  # constant of the model
 kappa = 0.41  # von Karmann constant
 
@@ -47,6 +51,8 @@ def omegaWilcox(ustar):
 
 foamTimes = os.popen("foamListTimes").read()
 timeList = foamTimes.split("\n")[:-1]
+if not timeList:
+    sys.exit("no time directory: run ./Allrun first")
 timeArr = np.array([float(t) for t in timeList])
 ntimes = len(timeList)
 
@@ -78,7 +84,7 @@ omWilcox[:] = omegaWilcox(ustarArr)
 
 relErr = np.abs(omWall - omWilcox) / omWilcox
 
-if np.any(relErr > tolOm):
+if not np.all(relErr <= tolOm):
     success = False
     print(
         "ERROR! omega values OpenFOAM and "
@@ -89,4 +95,4 @@ else:
     print(f"omega value OK, maximum relative error {np.max(relErr)}")
 
 
-assert success
+sys.exit(0 if success else 1)

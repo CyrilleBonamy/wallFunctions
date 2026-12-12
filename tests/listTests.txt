@@ -1,1 +1,10 @@
-./testFuhrmanOmegaWallFunction  ./testWilcoxOmegaWallFunction ./testKnoppWallFunctions ./testLeeOmegaWallFunction ./testRoughOmegaWallFunction ./testAupoixWallFunctions
+./testWilcoxOmegaWallFunction
+./testWilcoxTransitional
+./testFuhrmanOmegaWallFunction
+./testFuhrmanTransitional
+./testKnoppWallFunctions
+./testKnoppTransitional
+./testLeeOmegaWallFunction
+./testRoughOmegaWallFunction
+./testAupoixWallFunctions
+./testAupoixColebrook

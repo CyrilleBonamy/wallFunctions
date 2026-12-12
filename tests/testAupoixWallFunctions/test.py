@@ -7,6 +7,7 @@ Colebrook) is read from 0_org/omega.
 import numpy as np
 from fluidfoam import readof as rdf
 import os
+import sys
 import re
 
 print(" --- running test rough channel aupoix wall functions --- ")
@@ -16,7 +17,10 @@ tolOm = 1e-3
 tolK = 1e-3
 
 kn = float(re.search(r"kn\s+([^;]+);", open("0_org/omega").read()).group(1))
-nuF = 9.6e-7  # water kinematic viscosity
+nuF = float(  # kinematic viscosity
+    re.search(r"^nu\b.*?([-+.\deE]+)\s*;",
+              open("constant/transportProperties").read(),
+              re.M).group(1))
 betaStar = 0.09  # constant of the model
 
 with open("0_org/omega") as f:
@@ -62,6 +66,8 @@ def omegaAupoix(ustar):
 
 foamTimes = os.popen("foamListTimes").read()
 timeList = foamTimes.split("\n")[:-1]
+if not timeList:
+    sys.exit("no time directory: run ./Allrun first")
 ntimes = len(timeList)
 
 ustarArr = np.zeros(ntimes)  # friction velocity
@@ -87,7 +93,7 @@ kRef = kAupoix(ustarArr)
 relErrOm = np.abs(omWall - omRef) / omRef
 relErrK = np.abs(kWall - kRef) / kRef
 
-if np.any(relErrOm > tolOm):
+if not np.all(relErrOm <= tolOm):
     success = False
     print(
         "ERROR! omega values OpenFOAM and "
@@ -97,7 +103,7 @@ if np.any(relErrOm > tolOm):
 else:
     print(f"omega value OK, maximum relative error {np.max(relErrOm)}")
 
-if np.any(relErrK > tolK):
+if not np.all(relErrK <= tolK):
     success = False
     print(
         "ERROR! k values OpenFOAM and "
@@ -107,4 +113,4 @@ if np.any(relErrK > tolK):
 else:
     print(f"k value OK, maximum relative error {np.max(relErrK)}")
 
-assert success
+sys.exit(0 if success else 1)
