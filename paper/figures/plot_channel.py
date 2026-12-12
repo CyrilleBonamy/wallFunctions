@@ -1,7 +1,8 @@
 """
 Rough open-channel results (tutorials/roughChannel) for the paper.
 
-Run the four tutorials first (./Allrun in each case directory), then:
+Run the six tutorials of the results table first (./Allrun in each case
+directory), then:
     python3 plot_channel.py
 Writes roughChannelProfiles.pdf and prints the table of converged values.
 

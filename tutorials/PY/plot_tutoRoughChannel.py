@@ -1,7 +1,7 @@
 """
-smooth Channel case from Fuhrman (2010)
-compare OpenFoam results with experimental measurements
-use of omegaWallFunction on bottom wall boundary
+Rough open-channel tutorials (tutorials/roughChannel), after Fuhrman et al.
+(2010): compare the OpenFOAM results of the rough-wall conditions with the
+measurements. Run ./Allrun in each case directory first.
 """
 
 import numpy as np
@@ -13,13 +13,12 @@ plt.rcParams["font.size"] = 12
 
 
 pathData = "../DATA/Fuhrman2010/"
-time = "latestTime"
 
 
 caseList = [
     {
         "path": "../roughChannel/Wilcox",
-        "time": "latestTime",
+        "time": "latestTime",  # or a given time, e.g. "200"
         "label": "Wilcox",
         "ls": "solid",
         "color": "#0072B2",
@@ -111,19 +110,19 @@ for case in caseList:
     Xmesh, Ymesh, Zmesh = rdf.readmesh(pathCase)
 
     # velocity field, x-direction
-    Ux = rdf.readvector(pathCase, time, "U")[0]
+    Ux = rdf.readvector(pathCase, case["time"], "U")[0]
     axU.plot(Ux, Zmesh / Hwater, lw=lw, ls=ls, color=color, label=label)
 
     # k, specific turbulent kinetic enery
-    kField = rdf.readscalar(pathCase, time, "k")
+    kField = rdf.readscalar(pathCase, case["time"], "k")
     axK.plot(kField, Zmesh / Hwater, lw=lw, ls=ls, color=color)
     # omega
-    omField = rdf.readscalar(pathCase, time, "omega")
+    omField = rdf.readscalar(pathCase, case["time"], "omega")
     axOm.plot(omField, Zmesh / Hwater, lw=lw, ls=ls, color=color)
     zmAx.plot(omField, Zmesh / Hwater, lw=lw, ls=ls, color=color)
 
     # turbulent eddy viscosity
-    nutField = rdf.readscalar(pathCase, time, "nut")
+    nutField = rdf.readscalar(pathCase, case["time"], "nut")
     axNut.plot(nutField, Zmesh / Hwater, lw=lw, ls=ls, color=color)
 
     foamTimes = os.popen(f"foamListTimes -case {pathCase}").read()
@@ -156,7 +155,6 @@ axU.scatter(
 )
 axU.set_xlabel(r"$u_x\,[m.s^{-1}]$")
 axU.set_ylabel(r"$z/H$")
-axUstar.legend(loc="upper left")
 axU.grid()
 axU.legend()
 
@@ -179,6 +177,7 @@ axNut.grid()
 
 axUstar.set_ylabel(r"$u_*\,[m.s^{-1}]$")
 axUstar.axhline(ustarExp, color="black", ls="dashed", label=r"$u_*$ exp")
+axUstar.legend(loc="upper left")
 axUstar.set_xticklabels([])
 axUstar.grid()
 

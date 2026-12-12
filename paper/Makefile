@@ -9,9 +9,20 @@ FIGURES = figures/omegaWall.pdf figures/kWallAndRoughness.pdf \
           figures/gridSensitivity.pdf figures/roughChannelProfiles.pdf \
           figures/georgeProfiles.pdf figures/george2dProfiles.pdf
 
-# Diagrams and sketches only (no simulation results needed).
-figures:
-	cd figures && python3 make_figures.py && python3 make_sketches.py
+# Diagrams and sketches (no simulation results needed). They are
+# rebuilt only when their script changes: the PDFs are tracked, and a
+# different matplotlib version changes them slightly.
+DIAGRAMS = figures/omegaWall.pdf figures/kWallAndRoughness.pdf \
+           figures/limiterThreshold.pdf
+SKETCHES = figures/sketchChannel.pdf figures/sketchGeorge.pdf
+
+$(DIAGRAMS) &: figures/make_figures.py
+	cd figures && python3 make_figures.py
+
+$(SKETCHES) &: figures/make_sketches.py
+	cd figures && python3 make_sketches.py
+
+figures: $(DIAGRAMS) $(SKETCHES)
 
 # Result figures: they read the cases of studies/ and tutorials/, so the
 # simulations must have been run first (see studies/).
