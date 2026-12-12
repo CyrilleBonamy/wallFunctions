@@ -83,6 +83,22 @@ jobs:
           runuser -u sudofoam -- ./Allrun
           python3 test.py
 
+      - name: Test Aupoix 1D channel
+        run: |
+          source /openfoam/bash.rc
+          source /home/sudofoam/pyenv/bin/activate
+          cd tests/testAupoixWallFunctions
+          runuser -u sudofoam -- ./Allrun
+          python3 test.py
+
+      - name: Test roughOmega 1D channel
+        run: |
+          source /openfoam/bash.rc
+          source /home/sudofoam/pyenv/bin/activate
+          cd tests/testRoughOmegaWallFunction
+          runuser -u sudofoam -- ./Allrun
+          python3 test.py
+
 
   checkstyle:
     runs-on: ubuntu-latest
