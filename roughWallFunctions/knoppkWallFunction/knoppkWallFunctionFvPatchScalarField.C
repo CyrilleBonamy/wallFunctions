@@ -27,7 +27,7 @@ License
 #include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
-#include "wallFvPatch.H"
+#include "roughWallFunctionTools.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -36,19 +36,6 @@ namespace Foam
 {
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
-
-void knoppkWallFunctionFvPatchScalarField::checkType()
-{
-    if (not isA<wallFvPatch>(patch()))
-    {
-        FatalErrorInFunction
-            << "Invalid wall function specification" << nl
-            << "    Patch type for patch " << patch().name()
-            << " must be wall" << nl
-            << "    Current patch type is " << patch().type() << nl << endl
-            << abort(FatalError);
-    }
-}
 
 void knoppkWallFunctionFvPatchScalarField::writeLocalEntries(Ostream& os)
 const
@@ -71,7 +58,7 @@ knoppkWallFunctionFvPatchScalarField
     kn_(1e-6),
     wallCoeffs_()
 {
-    checkType();
+    roughWall::checkWallPatch(patch());
 }
 
 
@@ -88,7 +75,7 @@ knoppkWallFunctionFvPatchScalarField
     kn_(ptf.kn_),
     wallCoeffs_(ptf.wallCoeffs_)
 {
-    checkType();
+    roughWall::checkWallPatch(patch());
 }
 
 
@@ -101,18 +88,10 @@ knoppkWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
-    kn_(dict.get<scalar>("kn")),
+    kn_(roughWall::readKn(dict)),
     wallCoeffs_(dict)
 {
-    if (kn_ < 0)
-    {
-        FatalIOErrorInFunction(dict)
-            << "Roughness height kn must be non-negative, current value: "
-            << kn_ << nl
-            << exit(FatalIOError);
-    }
-
-    checkType();
+    roughWall::checkWallPatch(patch());
 
     // apply zero-gradient condition on start-up
     this->operator==(patchInternalField());
@@ -140,7 +119,7 @@ knoppkWallFunctionFvPatchScalarField
     kn_(kwfpsf.kn_),
     wallCoeffs_(kwfpsf.wallCoeffs_)
 {
-    checkType();
+    roughWall::checkWallPatch(patch());
 }
 
 
@@ -154,14 +133,7 @@ void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
         return;
     }
 
-    const turbulenceModel& turbModel = db().lookupObject<turbulenceModel>
-    (
-        IOobject::groupName
-        (
-            turbulenceModel::propertiesName,
-            internalField().group()
-        )
-    );
+    const turbulenceModel& turbModel = roughWall::turbulence(*this);
 
     scalarField newkValues(this->patchInternalField());
 
@@ -174,19 +146,15 @@ void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
     const tmp<scalarField> tnuw = turbModel.nu(patchi);
     const scalarField& nuw = tnuw();
 
-    const tmp<scalarField> tnutw = turbModel.nut(patchi);
-    const scalarField& nutw = tnutw();
-
-    const fvPatchVectorField& Uw = turbModel.U().boundaryField()[patchi];
-
-    const scalarField magGradUw(mag(Uw.snGrad()));
+    // friction velocity
+    const tmp<scalarField> tutauw =
+        roughWall::frictionVelocity(turbModel, patchi);
+    const scalarField& utauw = tutauw();
 
     // Set k values on patch
-    forAll(nutw, facei)
+    forAll(utauw, facei)
     {
-        // friction velocity
-        scalar utau = max(1.0e-6, sqrt((nutw[facei] + nuw[facei])*
-                      magGradUw[facei]));
+        const scalar utau = utauw[facei];
         // roughness Reynolds number
         scalar knPlus = kn_*utau/nuw[facei];
 

@@ -125,9 +125,6 @@ protected:
     //- kn coefficient (roughness)
     scalar kn_;
 
-    //- hydrodynamical roughness
-    scalar d0_;
-
     //- beta1 coefficient, turbulence model closure constant
     scalar beta1_;
 
@@ -135,9 +132,6 @@ protected:
     wallFunctionCoefficients wallCoeffs_;
 
     // Protected Member Functions
-
-    //- Check the type of the patch
-    virtual void checkType();
 
     //- Write local wall function variables
     virtual void writeLocalEntries(Ostream&) const;

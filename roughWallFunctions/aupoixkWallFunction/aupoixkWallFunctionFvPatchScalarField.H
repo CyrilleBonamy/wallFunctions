@@ -142,10 +142,6 @@ protected:
         //- Dimensionless wall value as a function of ks+
         scalar wallValuePlus(const scalar knPlus) const;
 
-
-        //- Check the type of the patch
-        virtual void checkType();
-
         //- Write local wall function variables
         virtual void writeLocalEntries(Ostream&) const;
 

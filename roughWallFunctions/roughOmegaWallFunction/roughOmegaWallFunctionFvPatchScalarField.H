@@ -162,9 +162,6 @@ protected:
 
     // Protected Member Functions
 
-        //- Modified hydrodynamic roughness of Knopp et al. (2009)
-        scalar d0Tilde(const scalar knPlus) const;
-
         //- Calculate omega and G in the wall-adjacent cells
         virtual void calculate
         (

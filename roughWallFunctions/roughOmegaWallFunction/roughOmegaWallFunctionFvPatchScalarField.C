@@ -26,21 +26,10 @@ License
 
 #include "roughOmegaWallFunctionFvPatchScalarField.H"
 #include "turbulenceModel.H"
+#include "roughWallFunctionTools.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
-
-Foam::scalar Foam::roughOmegaWallFunctionFvPatchScalarField::d0Tilde
-(
-    const scalar knPlus
-) const
-{
-    return 0.03*kn_
-       *min(scalar(1), pow(knPlus/30, 2.0/3.0))
-       *min(scalar(1), pow(knPlus/45, 0.25))
-       *min(scalar(1), pow(knPlus/60, 0.25));
-}
-
 
 void Foam::roughOmegaWallFunctionFvPatchScalarField::calculate
 (
@@ -76,7 +65,7 @@ void Foam::roughOmegaWallFunctionFvPatchScalarField::calculate
     forAll(faceCells, facei)
     {
         const scalar uStar = Cmu25*sqrt(k[faceCells[facei]]);
-        yEff[facei] += d0Tilde(kn_*uStar/nuw[facei]);
+        yEff[facei] += roughWall::d0Tilde(kn_, kn_*uStar/nuw[facei]);
     }
 
     const auto yPlus = [&](const label facei) -> scalar
@@ -227,17 +216,9 @@ roughOmegaWallFunctionFvPatchScalarField
 )
 :
     omegaWallFunctionFvPatchScalarField(p, iF, dict),
-    kn_(dict.get<scalar>("kn")),
+    kn_(roughWall::readKn(dict)),
     blending_(dict)
-{
-    if (kn_ < 0)
-    {
-        FatalIOErrorInFunction(dict)
-            << "Roughness height kn must be non-negative, current value: "
-            << kn_ << nl
-            << exit(FatalIOError);
-    }
-}
+{}
 
 
 Foam::roughOmegaWallFunctionFvPatchScalarField::

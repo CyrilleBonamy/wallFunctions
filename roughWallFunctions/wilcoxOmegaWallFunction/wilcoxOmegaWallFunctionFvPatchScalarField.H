@@ -103,11 +103,7 @@ protected:
         //- kn coefficient (roughness)
         scalar kn_;
 
-
     // Protected Member Functions
-
-        //- Check the type of the patch
-        virtual void checkType();
 
         //- Write local wall function variables
         virtual void writeLocalEntries(Ostream&) const;

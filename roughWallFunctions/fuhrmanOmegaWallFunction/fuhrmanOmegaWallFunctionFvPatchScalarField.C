@@ -27,7 +27,7 @@ License
 #include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
 #include "volFields.H"
-#include "wallFvPatch.H"
+#include "roughWallFunctionTools.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -36,19 +36,6 @@ namespace Foam
 {
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
-
-void fuhrmanOmegaWallFunctionFvPatchScalarField::checkType()
-{
-    if (not isA<wallFvPatch>(patch()))
-    {
-        FatalErrorInFunction
-            << "Invalid wall function specification" << nl
-            << "    Patch type for patch " << patch().name()
-            << " must be wall" << nl
-            << "    Current patch type is " << patch().type() << nl << endl
-            << abort(FatalError);
-    }
-}
 
 void fuhrmanOmegaWallFunctionFvPatchScalarField::writeLocalEntries(Ostream& os)
 const
@@ -73,7 +60,7 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     kr1_(200e0),
     kr2_(100e0)
 {
-    checkType();
+    roughWall::checkWallPatch(patch());
 }
 
 
@@ -91,7 +78,7 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     kr1_(ptf.kr1_),
     kr2_(ptf.kr2_)
 {
-    checkType();
+    roughWall::checkWallPatch(patch());
 }
 
 
@@ -104,19 +91,11 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
 )
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
-    kn_(dict.get<scalar>("kn")),
+    kn_(roughWall::readKn(dict)),
     kr1_(dict.getOrDefault<scalar>("kr1", 200e0)),
     kr2_(dict.getOrDefault<scalar>("kr2", 100e0))
 {
-    if (kn_ < 0)
-    {
-        FatalIOErrorInFunction(dict)
-            << "Roughness height kn must be non-negative, current value: "
-            << kn_ << nl
-            << exit(FatalIOError);
-    }
-
-    checkType();
+    roughWall::checkWallPatch(patch());
 
     // apply zero-gradient condition on start-up
     this->operator==(patchInternalField());
@@ -145,7 +124,7 @@ fuhrmanOmegaWallFunctionFvPatchScalarField
     kr1_(owfpsf.kr1_),
     kr2_(owfpsf.kr2_)
 {
-    checkType();
+    roughWall::checkWallPatch(patch());
 }
 
 
@@ -159,14 +138,7 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
         return;
     }
 
-    const turbulenceModel& turbModel = db().lookupObject<turbulenceModel>
-    (
-        IOobject::groupName
-        (
-            turbulenceModel::propertiesName,
-            internalField().group()
-        )
-    );
+    const turbulenceModel& turbModel = roughWall::turbulence(*this);
 
     scalarField newOmegaValues(this->patchInternalField());
 
@@ -175,12 +147,10 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     const tmp<scalarField> tnuw = turbModel.nu(patchi);
     const scalarField& nuw = tnuw();
 
-    const tmp<scalarField> tnutw = turbModel.nut(patchi);
-    const scalarField& nutw = tnutw();
-
-    const fvPatchVectorField& Uw = turbModel.U().boundaryField()[patchi];
-
-    const scalarField magGradUw(mag(Uw.snGrad()));
+    // friction velocity
+    const tmp<scalarField> tutauw =
+        roughWall::frictionVelocity(turbModel, patchi);
+    const scalarField& utauw = tutauw();
 
     // The roughness Reynolds number is floored because both branches of
     // S_R divide by it; the two correlations diverge as ks+ -> 0, so the
@@ -188,10 +158,9 @@ void fuhrmanOmegaWallFunctionFvPatchScalarField::updateCoeffs()
     const scalar knplusMin = 1e-6;
 
     // Set omega
-    forAll(nutw, facei)
+    forAll(utauw, facei)
     {
-        scalar utau = max(1.0e-6, sqrt((nutw[facei] + nuw[facei])*
-                      magGradUw[facei]));
+        const scalar utau = utauw[facei];
         scalar knplus = max(kn_*utau/nuw[facei], knplusMin);
         scalar SR = 0e0;
         if (knplus<=5e0)
