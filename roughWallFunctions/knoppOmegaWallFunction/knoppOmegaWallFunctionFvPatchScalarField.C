@@ -3,7 +3,7 @@
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     |
     \\  /    A nd           | Copyright (C) 2011-2016 OpenFOAM Foundation
-     \\/     M anipulation  |
+     \\/     M anipulation  | Copyright (C) 2026 LEGI
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -26,10 +26,8 @@ License
 #include "knoppOmegaWallFunctionFvPatchScalarField.H"
 #include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
-#include "fvMatrix.H"
 #include "volFields.H"
 #include "wallFvPatch.H"
-#include "nutkWallFunctionFvPatchScalarField.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -55,7 +53,7 @@ void knoppOmegaWallFunctionFvPatchScalarField::checkType()
 void knoppOmegaWallFunctionFvPatchScalarField::writeLocalEntries(Ostream& os)
 const
 {
-    os.writeKeyword("kn") << kn_ << token::END_STATEMENT << nl;
+    os.writeEntry("kn", kn_);
     os.writeEntryIfDifferent<scalar>("beta1", 0.075, beta1_);
 }
 
@@ -112,6 +110,14 @@ knoppOmegaWallFunctionFvPatchScalarField
     beta1_(dict.getOrDefault<scalar>("beta1", 0.075)),
     wallCoeffs_(dict)
 {
+    if (kn_ < 0)
+    {
+        FatalErrorInFunction
+            << "Roughness height kn must be positive, current value: " << kn_
+            << nl
+            << abort(FatalError);
+    }
+
     checkType();
 
     // apply zero-gradient condition on start-up
@@ -200,9 +206,9 @@ void knoppOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 
         // modified hydrodynamical roughness
         scalar d0Tilde =
-            d0_ * min(1, pow(knPlus/30, 2./3.))
-            * min(1, pow(knPlus/45, 0.25))
-            * min(1, pow(knPlus/60, 0.25));
+            d0_ * min(scalar(1), pow(knPlus/30, 2./3.))
+            * min(scalar(1), pow(knPlus/45, 0.25))
+            * min(scalar(1), pow(knPlus/60, 0.25));
 
         // omega value on face, Knopp (2010)
         newOmegaValues[facei] = min(

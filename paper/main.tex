@@ -16,8 +16,9 @@
 \usepackage[round,authoryear]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
-% Notes to the authors, to be removed before submission
 \setlength{\emergencystretch}{3em} % long class names in running text
+
+% Notes to the authors, to be removed before submission
 \newcommand{\todo}[1]{\textcolor{red!70!black}{[\textbf{TODO:} #1]}}
 
 \newcommand{\kplus}{k_s^+}
@@ -58,12 +59,14 @@ open-source OpenFOAM library that gathers eight rough-wall boundary
 conditions for incompressible flows: the $\omega$ conditions of Wilcox,
 Fuhrman et al., Knopp et al., Lee and Aupoix, the $k$ conditions of Knopp
 et al.\ and Aupoix, and a rough logarithmic wall function for $\omega$
-on coarse grids. All conditions are expressed as functions of the roughness Reynolds
-number $\kplus = k_s \utau/\nu$ and are evaluated face by face from the
-local wall shear stress. We describe the formulations and their
+on coarse grids. All conditions are expressed as functions of the
+roughness Reynolds number $\kplus = k_s \utau/\nu$. They are
+evaluated face by face from the local wall shear stress, except the
+rough logarithmic condition, which derives the friction velocity from
+$k$ in the first cell. We describe the formulations and their
 asymptotic behaviour, detail their implementation, verify the
-implementation against independent reference functions, and assess the
-models in a one-dimensional rough open-channel flow against
+implementation against independent reference functions, and assess
+the models in a one-dimensional rough open-channel flow against
 measurements. In this fully rough case, the Knopp and Lee conditions
 predict the friction velocity within $5\,\%$ and the velocity profile in
 wall units, $u^+$, within $0.5$. The Wilcox-type condition with the
@@ -73,9 +76,9 @@ for a zero-gradient $k$ condition reduces the error to $2.4\,\%$. We also show t
 of the Knopp and Lee conditions makes them insensitive to roughness when
 the first cell centre lies above $y^+ \approx 0.54\sqrt{\kplus}$.
 In rough-wall boundary layers in air ($\kplus \approx 24$--$281$), the
-Knopp, Lee and Aupoix conditions reproduce the measured roughness function
-within $0.6$ in the fully rough regime, whereas the Knopp condition
-underestimates it by $1.8$ in the transitional regime.
+Knopp, Lee and Aupoix--Colebrook conditions reproduce the measured
+roughness function within $0.6$ in the fully rough regime, whereas the
+Knopp condition underestimates it by $1.8$ in the transitional regime.
 \end{abstract}
 
 \noindent\textbf{Keywords:} wall roughness; wall functions; $k$--$\omega$
@@ -145,7 +148,7 @@ implementation is given in Appendix~\ref{sec:verification}.
 \section{Governing equations and rough-wall turbulence}
 \label{sec:background}
 
-\subsection{RANS equations and $k$--$\omega$ closure}
+\subsection{RANS equations and \texorpdfstring{$k$--$\omega$}{k-omega} closure}
 
 We consider the incompressible RANS equations
 \begin{align}
@@ -222,7 +225,7 @@ where $B_r$ tends to about $8.5$ in the fully rough regime
 roughness length $y_0 \simeq k_s/30$. In this regime the flow no longer depends on $\nu$
 and the viscous sublayer has disappeared.
 
-\subsection{Wall values of $k$ and $\omega$}
+\subsection{Wall values of \texorpdfstring{$k$ and $\omega$}{k and omega}}
 
 Close to a smooth wall, $\omega$ behaves as
 $\omega \to 6\nu/(\beta_1 y^2)$ and is infinite at the wall.
@@ -236,14 +239,17 @@ the non-dimensional function $S_R$ decreases with $\kplus$. In this
 approach the near-wall region is resolved down to the wall and $k_w = 0$.
 \citet{Knopp2009} instead write $\omega_w$ from the rough logarithmic
 solution evaluated at the wall, $\omega = \utau /(\sqrt{\beta^*}\kappa
-(y + \dzero))$, and impose a non-zero $k_w$ that increases with $\kplus$.
+(y + \dzero))$, where $\dzero$ is the modified hydrodynamic roughness
+defined in Eq.~\eqref{eq:d0}, and impose a non-zero $k_w$ that increases
+with $\kplus$.
 
 % ---------------------------------------------------------------------------
 \section{Rough-wall boundary conditions}
 \label{sec:models}
 
-In every condition the friction velocity is computed locally from the
-wall shear stress (Section~\ref{sec:implementation}). The roughness
+Except for \code{roughOmegaWallFunction}, which uses
+$C_\mu^{1/4}\sqrt{k_1}$ (Section~\ref{sec:implementation}), the friction
+velocity is computed locally from the wall shear stress. The roughness
 enters only through $k_s$, named \code{kn} in the dictionaries.
 Table~\ref{tab:models} summarises the eight conditions.
 
@@ -505,7 +511,8 @@ $k_1$.
 The condition is meant to be used with \code{nutkRoughWallFunction} for
 $\nu_t$ and \code{kqRWallFunction} for $k$. In \code{nutkRoughWallFunction}
 the roughness enters through $E' = E/(1 + C_s \kplus)$ in the fully rough
-regime, i.e.\ a roughness length $y_0 \approx C_s k_s/E$. The value
+regime, where $E \approx 9.8$ is the log-law constant, i.e.\ a
+roughness length $y_0 \approx C_s k_s/E$. The value
 $C_s = 0.5$ often used in OpenFOAM gives $y_0 = k_s/19.6$, a roughness
 about $1.5$ times larger than that of Nikuradse ($y_0 = k_s/30$), which
 requires $C_s = E/30 \approx 0.33$. We use $C_s = 0.33$, consistent with
@@ -735,7 +742,7 @@ $0.5 < y/k_s < 0.2h/k_s$ gives $\utauexp = 0.021$~m/s, $k_s = 9.9$~mm and a
 theoretical bottom $0.29d$ below the top of the stones. The free surface
 being 67~mm above the flume floor, the flow depth from the theoretical
 bottom is $h = 62.0$~mm, with a bulk velocity $U_b = 0.22$~m/s,
-$U_b h/\nu = 1.4\times10^4$ and $\kplus \approx 200$
+$U_b h/\nu = 1.4\times10^4$ and $\kplus \approx 217$
 \citep{Fuhrman2010}. The simulations use the same $h$ and $U_b$. (In the
 smooth case of the same paper, $\utauexp = 0.016$~m/s, $h = 60$~mm and
 $U_b = 0.31$~m/s.) The parameters are listed in
@@ -752,8 +759,8 @@ term, which adjusts a uniform pressure gradient to keep the bulk velocity
 at its target value. The equations are solved with \code{pimpleFoam} and
 the $k$--$\omega$ SST model.
 
-Six simulations are run (\code{tutorials/roughChannel/}). They differ only
-in the bed conditions for $k$, $\omega$ and $\nu_t$, and, for the last one,
+Seven simulations are run (\code{tutorials/roughChannel/}). They differ only
+in the bed conditions for $k$, $\omega$ and $\nu_t$, and, for RoughLog,
 in the grid:
 \begin{itemize}
   \item \textbf{Wilcox}: \code{wilcoxOmegaWallFunction} + \code{kqRWallFunction} (default $K_r = 100$ in the fully rough regime; zero-gradient $k$ instead of the original $k_w = 0$, which is assessed in Section~\ref{sec:sensitivity});
@@ -765,11 +772,12 @@ in the grid:
     \code{kqRWallFunction} + \code{nutkRoughWallFunction} ($C_s = 0.33$),
     on a coarse grid of 16 cells (grading 1.92, $y_1^+ \approx 30$).
 \end{itemize}
-In the first five cases $\nu_t$ uses a \code{calculated} condition. A
-seventh tutorial, \textbf{WilcoxF3}, combines \code{wilcoxOmegaWallFunction}
-with the original $k_w = 0$ (\code{fixedValue}) and the $F_3$ term of the
-SST model, the combination recommended in Section~\ref{sec:sensitivity};
-on this grid it gives $\utau$ within $5\,\%$ of the measured value.
+In every case except \textbf{RoughLog}, $\nu_t$ uses a \code{calculated}
+condition. The seventh tutorial, \textbf{WilcoxF3}, combines
+\code{wilcoxOmegaWallFunction} with the original $k_w = 0$
+(\code{fixedValue}) and the $F_3$ term of the SST model, the combination
+recommended in Section~\ref{sec:sensitivity}; on this grid
+($y_1^+ = 0.75$) it gives $\utau$ about $5\,\%$ below the measured value.
 
 \begin{table}[ht]
   \centering
@@ -796,8 +804,9 @@ on this grid it gives $\utau$ within $5\,\%$ of the measured value.
 
 \subsubsection{Results}
 
-The six simulations reach a steady state: between $t = 160$ and
-$200$~s, $\utau$ varies by less than $0.1\,\%$. The bulk velocity is
+The six simulations of Table~\ref{tab:results} reach a steady state:
+between $t = 160$ and $200$~s, $\utau$ varies by less than $0.1\,\%$
+($0.2\,\%$ for the WilcoxF3 tutorial). The bulk velocity is
 kept at $0.220$~m/s by the momentum source. The converged values are
 given in Table~\ref{tab:results}. The profiles are compared with the
 measurements in Fig.~\ref{fig:channel}. Velocity and $k$ are scaled by
@@ -1265,12 +1274,15 @@ $-\overline{u'v'}/2k = \sqrt{\beta^*}/2 = 0.15$ against about $0.12$ in
 the measurements, and not of the wall conditions or of the channel
 approximation. The two-dimensional computations otherwise confirm the
 results of Table~\ref{tab:george-results}: the roughness functions
-differ from the one-dimensional ones by less than $0.3$, the smooth
+differ from the one-dimensional ones by less than $0.5$ (the smooth
+intercept is $A_s = 5.39$ in two dimensions against $5.86$ in one, and
+$\Delta U^+$ is referred to the smooth intercept of each set), the smooth
 boundary layer develops correctly ($\delta = 38.9$~mm and momentum
-thickness $\theta = 4.54$~mm, against $39.0$ and $4.47$~mm), and over the
-rough walls $\theta$ is within $5\,\%$ of the measured value except for
-the Knopp condition on G1 ($-12\,\%$), consistent with its low
-$\Delta U^+$. Closer to the wall the measured $k^+$ reaches a peak of
+thickness $\theta = 4.39$~mm, against $39.0$ and $4.34$~mm), and over the
+rough walls $\theta$ is within $5\,\%$ of the measured value for the
+Knopp condition, except on G1 ($-10\,\%$, consistent with its low
+$\Delta U^+$); the Fuhrman condition overshoots it by $6.7\,\%$ on
+G2 and $12\,\%$ on G3. Closer to the wall the measured $k^+$ reaches a peak of
 $6$ to $7$ at $1.2$ to $1.6\,h_e$ above the base of the elements, in the
 shear layer shed by their tops. This value is local: the profiles are
 measured at a single position, in the wake of an element, and are not
@@ -1393,19 +1405,21 @@ When the bed is instead a boundary of a single-phase flow, displaced
 according to the Exner equation as in \code{sedExnerFoam}
 \citep{Renaud2026}, the moving bed-load layer is not resolved and its
 effect on the flow must enter through $k_s$. At high bed shear stress
-(Shields number $\theta = \utau^2/[(s-1)gd] \gtrsim 1$, with $s$ the
-solid-to-fluid density ratio and $d$ the grain diameter), this layer is
-much thicker than a grain: \citet{Wilson1989} estimates its thickness as
-$\delta_s \approx 10\,\theta d$ and shows that the velocity above it
-follows a logarithmic law with an effective roughness
-$k_s \approx 0.56\,\delta_s$, i.e.\ $k_s/d \approx 5\,\theta$, confirmed by
+(Shields number $\theta_{\mathrm{Sh}} = \utau^2/[(s-1)gd] \gtrsim 1$,
+with $s$ the solid-to-fluid density ratio and $d$ the grain diameter),
+this layer is much thicker than a grain: \citet{Wilson1989} estimates its
+thickness as $\delta_s \approx 10\,\theta_{\mathrm{Sh}} d$ and shows that
+the velocity above it follows a logarithmic law with an effective
+roughness $k_s \approx 0.56\,\delta_s$, i.e.\
+$k_s/d \approx 5\,\theta_{\mathrm{Sh}}$, confirmed by
 pressurised-conduit experiments over plane beds. A constant
-$k_s \approx 2$--$2.5\,d$ then underestimates the bed friction, and with it
-the bed-load flux that drives the bed evolution. A roughness of the form
-$k_s = \max(c\,d,\, 5\,\theta d)$, with $c \approx 2.5$ near the threshold
-of motion, could be evaluated face by face from the friction velocity and
-passed to all the conditions of the library. Since $\theta$ depends on
-$\utau$, and hence on $k_s$, it would have to be lagged by one time step
+$k_s \approx 2$--$2.5\,d$ then underestimates the bed friction, and with
+it the bed-load flux that drives the bed evolution. A roughness of the
+form $k_s = \max(c\,d,\, 5\,\theta_{\mathrm{Sh}} d)$, with
+$c \approx 2.5$ near the threshold of motion, could be evaluated face by
+face from the friction velocity and passed to all the conditions of the
+library. Since $\theta_{\mathrm{Sh}}$ depends on $\utau$, and hence on
+$k_s$, it would have to be lagged by one time step
 or iterated, and computed consistently with the Shields number used in
 the bed-load formula. Such a mobile-bed roughness is not implemented in
 the present version; it should not be used in two-phase models such as
@@ -1445,8 +1459,9 @@ $C_s = 0.5$ overestimates it by $5$ to $9\,\%$. The Aupoix conditions follow
 their target roughness function: with the Colebrook correlation,
 $\Delta U^+$ is within $0.25$ of the Colebrook function from $\kplus
 \approx 2.5$ to 210, and the friction velocity is within $1.4\,\%$ of the
-measured one. Having no viscous bound, they degrade gradually on coarser
-grids instead of failing. Finally, each $\omega$ condition should be used with the $k$
+measured one on the reference grid of Section~\ref{sec:sensitivity}.
+Having no viscous bound, they degrade gradually on coarser grids instead
+of failing. Finally, each $\omega$ condition should be used with the $k$
 condition it was calibrated with. With the SST model, $k_w = 0$ activates
 the eddy-viscosity limiter and reduces the friction velocity by more
 than $20\,\%$; the Hellsten $F_3$ term removes this effect, and the
@@ -1487,26 +1502,31 @@ shear stress, not from $k$.
     $\kplus$ & $y_1^+$ & $\omega$ condition & $k$ condition & Comments \\
     \midrule
     $\lesssim 5$ \newline \emph{nearly smooth} & $\lesssim 1$
-      & \code{aupoixOmega} (Nikuradse) \newline or \code{fuhrmanOmega},
-        $K_r = 180$
-      & \code{aupoixk} \newline or \code{kqR}
-      & Return to the smooth wall ($\Delta U^+ \approx -0.3$ and $-0.1$);
-        Lee ($1.4$) and Knopp ($0.8$) do not. \\
+      & \code{aupoixOmega} (Nikuradse)
+      & \code{aupoixk}
+      & Return to the smooth wall ($\Delta U^+ \approx -0.3$); \\
+    & & or \code{fuhrmanOmega}, $K_r = 180$
+      & \code{kqR}
+      & idem ($-0.1$). Lee ($1.4$) and Knopp ($0.8$) do not. \\
     \cmidrule(lr){1-5}
     $5$ to $70$ \newline \emph{transitional} & $\lesssim 1$
-      & \code{leeOmega}, \newline \code{fuhrmanOmega}, $K_r = 180$,
-        \newline or \code{aupoixOmega}
-      & \code{knoppk} \newline \code{kqR} \newline \code{aupoixk}
-      & $\Delta U^+$ within $0.6$ at $\kplus \approx 24$; Knopp
-        underestimates it by $1.8$. For a Colebrook-type surface, use the
-        Aupoix pair with the Colebrook correlation. \\
+      & \code{leeOmega}
+      & \code{knoppk}
+      & $\Delta U^+$ within $0.6$ at $\kplus \approx 24$; \\
+    & & or \code{fuhrmanOmega}, $K_r = 180$
+      & \code{kqR}
+      & Knopp underestimates it by $1.8$. \\
+    & & or \code{aupoixOmega}
+      & \code{aupoixk}
+      & For a Colebrook-type surface, with the Colebrook correlation. \\
     \cmidrule(lr){1-5}
     $\gtrsim 70$ \newline \emph{fully rough} & $\lesssim 1$
-      & \code{leeOmega}, \newline \code{knoppOmega}, \newline or
-        \code{fuhrmanOmega}, $K_r = 180$
-      & \code{knoppk} \newline \code{knoppk} \newline \code{kqR}
-      & $\utau$ within $5\,\%$ and $u^+$ within $0.5$. Wilcox with
-        \code{kqR} overestimates $\utau$ by $21\,\%$. \\
+      & \code{leeOmega} \newline or \code{knoppOmega}
+      & \code{knoppk}
+      & $\utau$ within $5\,\%$ and $u^+$ within $0.5$; \\
+    & & or \code{fuhrmanOmega}, $K_r = 180$
+      & \code{kqR}
+      & idem. Wilcox with \code{kqR} overestimates $\utau$ by $21\,\%$. \\
     \addlinespace
     & $1$ to $0.54\sqrt{\kplus}$
       & \code{leeOmega} \newline or \code{knoppOmega}
@@ -1597,7 +1617,7 @@ dimensions with \code{pimpleFoam} and the $k$--$\omega$ SST model,
 marched to the steady state with local time stepping (maximum Courant
 number $5$) until the initial residuals fall below $10^{-5}$ for the
 pressure, $2\times10^{-6}$ for $U$ and $10^{-7}$ for $k$ and $\omega$
-(about $2000$ iterations); continuing to $13\,000$ iterations changes
+($1670$ to $2130$ iterations); continuing to $13\,000$ iterations changes
 $\utau$ by less than $0.03\,\%$ and $k$ by less than $0.05\,\%$. The
 domain starts $0.1$~m upstream of the blunt leading edge of the plate
 (symmetry plane), where the measured free-stream velocity $U_e$ is

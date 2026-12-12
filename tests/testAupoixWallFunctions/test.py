@@ -15,7 +15,7 @@ success = True
 tolOm = 1e-3
 tolK = 1e-3
 
-kn = 9.9e-3  # equivalent sand-grain roughness
+kn = float(re.search(r"kn\s+([^;]+);", open("0_org/omega").read()).group(1))
 nuF = 9.6e-7  # water kinematic viscosity
 betaStar = 0.09  # constant of the model
 

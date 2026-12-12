@@ -67,11 +67,8 @@ LaTeX distribution with `natbib`, `hyperref`, `listings`, `booktabs`.
 Status
 ------
 
-The text still contains red `[TODO: ...]` notes for the authors:
+The text still contains red `[TODO: ...]` notes for the authors. They
+cannot be filled automatically:
 
 - DOI (e.g. Zenodo) of the release of the library used in the paper;
-- author contributions (CRediT taxonomy);
-- funding and computing resources.
-
-Some bibliography entries are marked `TO VERIFY` (fluidfoam author list,
-volume and pages of Williams & Fuhrman 2016, unused entry Yu et al. 2025).
+- author contributions (CRediT taxonomy).

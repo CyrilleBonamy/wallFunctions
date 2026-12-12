@@ -2,6 +2,8 @@
 Test values taken by omega at wall boundary
 """
 
+import re
+
 import numpy as np
 from fluidfoam import readof as rdf
 import os
@@ -12,7 +14,7 @@ success = True
 tolOm = 1e-3
 
 # equivalent roughness length
-kn = 9.9e-3
+kn = float(re.search(r"kn\s+([^;]+);", open("0_org/omega").read()).group(1))
 nuF = 9.6e-7  # water kinematic viscosity
 betaK = 0.09  # constant of the model
 kappa = 0.41  # von Karmann constant

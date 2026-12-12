@@ -136,9 +136,6 @@ protected:
     //- Roughness function: Nikuradse or Colebrook
     word correlation_;
 
-    //- Wall-function coefficients
-    wallFunctionCoefficients wallCoeffs_;
-
 
     // Protected Member Functions
 

@@ -3,7 +3,7 @@
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     |
     \\  /    A nd           | Copyright (C) 2011-2016 OpenFOAM Foundation
-     \\/     M anipulation  |
+     \\/     M anipulation  | Copyright (C) 2026 LEGI
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -26,10 +26,8 @@ License
 #include "wilcoxOmegaWallFunctionFvPatchScalarField.H"
 #include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
-#include "fvMatrix.H"
 #include "volFields.H"
 #include "wallFvPatch.H"
-#include "nutkWallFunctionFvPatchScalarField.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -55,7 +53,7 @@ void wilcoxOmegaWallFunctionFvPatchScalarField::checkType()
 void wilcoxOmegaWallFunctionFvPatchScalarField::writeLocalEntries(Ostream& os)
 const
 {
-    os.writeKeyword("kn") << kn_ << token::END_STATEMENT << nl;
+    os.writeEntry("kn", kn_);
 }
 
 
@@ -102,6 +100,14 @@ wilcoxOmegaWallFunctionFvPatchScalarField
     fixedValueFvPatchField<scalar>(p, iF, dict),
     kn_(dict.lookupOrDefault<scalar>("kn", 1e-6))
 {
+    if (kn_ < 0)
+    {
+        FatalErrorInFunction
+            << "Roughness height kn must be positive, current value: " << kn_
+            << nl
+            << abort(FatalError);
+    }
+
     checkType();
 
     // apply zero-gradient condition on start-up
@@ -166,12 +172,17 @@ void wilcoxOmegaWallFunctionFvPatchScalarField::updateCoeffs()
 
     const scalarField magGradUw(mag(Uw.snGrad()));
 
+    // The roughness Reynolds number is floored because both branches of
+    // S_R divide by it; the two correlations diverge as ks+ -> 0, so the
+    // floor only keeps the value finite for kn = 0 (smooth wall).
+    const scalar knplusMin = 1e-6;
+
     // Set omega
     forAll(nutw, facei)
     {
         scalar utau = max(1.0e-6, sqrt((nutw[facei] + nuw[facei])*
                       magGradUw[facei]));
-        scalar knplus = kn_*utau/nuw[facei];
+        scalar knplus = max(kn_*utau/nuw[facei], knplusMin);
         scalar SR = 0e0;
         if (knplus<=25e0)
           {

@@ -3,6 +3,8 @@ Test values taken by omega in the wall-adjacent cell for
 roughOmegaWallFunction (default binomial blending, n = 2)
 """
 
+import re
+
 import numpy as np
 from fluidfoam import readof as rdf
 import os
@@ -12,7 +14,7 @@ print(" --- running test rough channel roughOmegaWallFunction --- ")
 success = True
 tolOm = 1e-3
 
-kn = 9.9e-3  # equivalent sand-grain roughness
+kn = float(re.search(r"kn\s+([^;]+);", open("0_org/omega").read()).group(1))
 nuF = 9.6e-7  # water kinematic viscosity
 Cmu = 0.09  # constant of the model
 beta1 = 0.075  # constant of the model

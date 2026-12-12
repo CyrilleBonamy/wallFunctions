@@ -3,7 +3,7 @@
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     |
     \\  /    A nd           | Copyright (C) 2011-2016 OpenFOAM Foundation
-     \\/     M anipulation  |
+     \\/     M anipulation  | Copyright (C) 2026 LEGI
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -53,7 +53,7 @@ Description
 
     The first term is Eq. (14) of Lee (2018), i.e. the average over
     \f$[0, y]\f$ of the rough log-layer solution
-    \f$u_\tau/(\sqrt{C_\mu}\kappa(z + \tilde{d}_0))\f$. It tends to the
+    \f$u_\tau/(\sqrt{C_\mu}\kappa(y + \tilde{d}_0))\f$. It tends to the
     Knopp et al. (2009) wall value when \f$y \to 0\f$. Eq. (15) of the
     paper prints \f$\tilde{d}_0\f$ instead of \f$y\f$ in its denominator,
     which is a misprint (it would not reduce to the Knopp value).

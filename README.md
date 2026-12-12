@@ -86,14 +86,14 @@ not from k.
 Tests and tutorials
 -------------------
 
- - `tests/`: one verification case per condition (one-dimensional rough
-   channel). `cd tests && ./runAllTests` runs the cases
-   listed in `listTests.txt` and compares the wall values with the
+ - `tests/`: six verification cases covering the eight conditions
+   (one-dimensional rough channel). `cd tests && ./runAllTests` runs the
+   cases listed in `listTests.txt` and compares the wall values with the
    formulas recomputed in Python (`test.py`).
  - `tutorials/roughChannel/`: rough open channel of Fuhrman et al. (2010)
-   (ks = 9.9 mm, h = 0.062 m, u* = 0.021 m/s), with the Wilcox, Fuhrman,
-   Knopp, Lee, Aupoix and RoughLog (`roughOmegaWallFunction`) cases, and
-   WilcoxF3 (Wilcox with k = 0 at the wall and the F3 term of the SST
+   (ks = 9.9 mm, h = 0.062 m, u* = 0.021 m/s), with seven cases: Wilcox,
+   Fuhrman, Knopp, Lee, Aupoix and RoughLog (`roughOmegaWallFunction`),
+   and WilcoxF3 (Wilcox with k = 0 at the wall and the F3 term of the SST
    model, see `constant/turbulenceProperties`).
    Run `./Allrun` in each case, then `python3 plot_tutoRoughChannel.py` in
    `tutorials/PY` to compare with the measurements of

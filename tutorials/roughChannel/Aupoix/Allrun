@@ -3,7 +3,8 @@
 # Create the mesh
 blockMesh
 
-# create the intial time folder
+# Create the initial time folder (idempotent)
+[ -d 0 ] && rm -r 0
 cp -r 0_org 0
 
 # Run pimpleFoam

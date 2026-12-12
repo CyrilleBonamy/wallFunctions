@@ -26,10 +26,8 @@ License
 #include "aupoixOmegaWallFunctionFvPatchScalarField.H"
 #include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
-#include "fvMatrix.H"
 #include "volFields.H"
 #include "wallFvPatch.H"
-#include "nutkWallFunctionFvPatchScalarField.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -66,8 +64,9 @@ scalar aupoixOmegaWallFunctionFvPatchScalarField::wallValuePlus
 ) const
 {
     // Aupoix (2015), Eq. (24) (Nikuradse) or Eq. (25) (Colebrook).
-    // The first term tends to the smooth-wall value for ks+ -> 0; ks+ is
-    // bounded below to keep it finite.
+    // The first term tends to the smooth-wall value for ks+ -> 0. Both
+    // correlations divide by a power of ks+ (up to 1/ks+^4), so ks+ is
+    // bounded below by 1e-3; SMALL, used for k, would overflow.
     const scalar ksP = max(knPlus, 1e-3);
 
     if (correlation_ == "Nikuradse")
@@ -91,8 +90,7 @@ aupoixOmegaWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(p, iF),
     kn_(1e-6),
-    correlation_("Nikuradse"),
-    wallCoeffs_()
+    correlation_("Nikuradse")
 {
     checkType();
 }
@@ -109,8 +107,7 @@ aupoixOmegaWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(ptf, p, iF, mapper),
     kn_(ptf.kn_),
-    correlation_(ptf.correlation_),
-    wallCoeffs_(ptf.wallCoeffs_)
+    correlation_(ptf.correlation_)
 {
     checkType();
 }
@@ -126,8 +123,7 @@ aupoixOmegaWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(p, iF, dict),
     kn_(dict.getOrDefault<scalar>("kn", 1e-6)),
-    correlation_(dict.getOrDefault<word>("correlation", "Nikuradse")),
-    wallCoeffs_(dict)
+    correlation_(dict.getOrDefault<word>("correlation", "Nikuradse"))
 {
     if (correlation_ != "Nikuradse" && correlation_ != "Colebrook")
     {
@@ -171,8 +167,7 @@ aupoixOmegaWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchField<scalar>(kwfpsf, iF),
     kn_(kwfpsf.kn_),
-    correlation_(kwfpsf.correlation_),
-    wallCoeffs_(kwfpsf.wallCoeffs_)
+    correlation_(kwfpsf.correlation_)
 {
     checkType();
 }

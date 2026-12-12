@@ -3,7 +3,7 @@
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     |
     \\  /    A nd           | Copyright (C) 2011-2016 OpenFOAM Foundation
-     \\/     M anipulation  |
+     \\/     M anipulation  | Copyright (C) 2026 LEGI
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -26,10 +26,8 @@ License
 #include "knoppkWallFunctionFvPatchScalarField.H"
 #include "turbulenceModel.H"
 #include "fvPatchFieldMapper.H"
-#include "fvMatrix.H"
 #include "volFields.H"
 #include "wallFvPatch.H"
-#include "nutkWallFunctionFvPatchScalarField.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -55,7 +53,7 @@ void knoppkWallFunctionFvPatchScalarField::checkType()
 void knoppkWallFunctionFvPatchScalarField::writeLocalEntries(Ostream& os)
 const
 {
-    os.writeKeyword("kn") << kn_ << token::END_STATEMENT << nl;
+    os.writeEntry("kn", kn_);
 }
 
 
@@ -187,12 +185,12 @@ void knoppkWallFunctionFvPatchScalarField::updateCoeffs()
         // friction velocity
         scalar utau = max(1.0e-6, sqrt((nutw[facei] + nuw[facei])*
                       magGradUw[facei]));
-        // rugh Reynolds number
+        // roughness Reynolds number
         scalar knPlus = kn_*utau/nuw[facei];
 
-        // new value for k on patch face, knopp (2010)
+        // new value for k on patch face, Knopp et al. (2009)
         newkValues[facei] =
-            min(1., knPlus / 90.)
+            min(scalar(1), knPlus / 90)
             * sqr(utau) / sqrtBetaStar;
     }
     this->operator==(newkValues);

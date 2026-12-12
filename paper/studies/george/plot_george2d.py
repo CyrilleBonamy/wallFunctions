@@ -4,8 +4,9 @@ Post-processing of the two-dimensional boundary layers (run_george2d.py).
     python3 plot_george2d.py [--work cases2d] [--work1d cases]
 
 Extracts the profiles at the measurement station x = 2.90 m, prints the
-friction velocity, the boundary-layer thickness delta_99.5, the roughness
-function and the mean k+ over the inner region, and writes
+friction velocity, the boundary-layer thickness delta_99.5, the momentum
+thickness theta, the roughness function and the mean k+ over the inner
+region, and writes
 ../../figures/george2dProfiles.pdf, with the one-dimensional channel
 results (Knopp condition) for comparison.
 """
@@ -56,6 +57,13 @@ def profile_2d(path):
     return yy, ux, k, utau, ue, delta
 
 
+def momentum_thickness(y, u, ue, delta):
+    """Momentum thickness, integrated from the wall to delta."""
+    sel = (y >= 0) & (y <= delta)
+    uu = u[sel]
+    return float(np.trapezoid(uu / ue * (1 - uu / ue), y[sel]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", default=os.path.join(HERE, "cases2d"))
@@ -66,7 +74,8 @@ def main():
     fig, axes = plt.subplots(2, 4, figsize=(10.0, 5.0), sharey="row")
     a_smooth = None
     print(f"{'case':6s} {'run':14s} {'ks+':>5s} {'u_tau':>6s} {'err':>6s}"
-          f" {'delta':>6s} {'d_exp':>6s} {'dU+':>5s} {'dU+exp':>6s}"
+          f" {'delta':>6s} {'d_exp':>6s} {'theta':>6s}"
+          f" {'th_exp':>6s} {'dU+':>5s} {'dU+exp':>6s}"
           f" {'k+':>5s} {'k+exp':>6s}")
     for col, case in enumerate(order):
         d_exp, ut_exp, du_exp = CASES[case]
@@ -77,6 +86,8 @@ def main():
                             unpack=True)
         yk, kk = np.loadtxt(os.path.join(DATA, f"kplus_case{num}_George.txt"),
                             unpack=True)
+        th_exp = momentum_thickness(yu * NU / ut_exp, uu * ut_exp,
+                                    uu.max() * ut_exp, d_exp)
         yk = yk * d_exp - eps
         lo = max(3 * kel, 50 * NU / ut_exp)
         hi = 0.2 * d_exp
@@ -96,6 +107,7 @@ def main():
                 else:
                     y, ux, k, us = read_case(path)
                     delta = CASES[case][0]
+                    ue = ux.max()
                 yp, up = y * us / NU, ux / us
                 a = intercept(yp, up, lo * us / NU, hi * us / NU)
                 if case == "case0" and dim == "2D":
@@ -103,10 +115,12 @@ def main():
                 du = (a_smooth - a) if a_smooth is not None else np.nan
                 sel = (y >= lo) & (y <= hi)
                 kp = np.mean(k[sel] / us**2)
+                th = momentum_thickness(y, ux, ue, delta)
                 ksp = ks_of(case) * us / NU if du_exp > 0 else 0.0
                 print(f"{case:6s} {dim + ' ' + name:14s} {ksp:5.0f}"
                       f" {us:6.3f} {us / ut_exp - 1:+6.1%}"
-                      f" {delta * 1e3:6.1f} {d_exp * 1e3:6.1f} {du:5.1f}"
+                      f" {delta * 1e3:6.1f} {d_exp * 1e3:6.1f}"
+                      f" {th * 1e3:6.2f} {th_exp * 1e3:6.2f} {du:5.1f}"
                       f" {du_exp:6.1f} {kp:5.2f} {k_exp:6.2f}")
                 style = dict(STYLE[name])
                 if dim == "1D":

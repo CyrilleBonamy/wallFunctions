@@ -18,7 +18,7 @@ do
     ./Allrun > /dev/null 2>&1
     allrunStatus=$?
 
-    python test.py
+    python3 test.py
     resTest=$?
 
     if test "$resTest" -ne 0 || test "$allrunStatus" -ne 0

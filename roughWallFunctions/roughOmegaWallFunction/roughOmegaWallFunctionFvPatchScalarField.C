@@ -227,9 +227,17 @@ roughOmegaWallFunctionFvPatchScalarField
 )
 :
     omegaWallFunctionFvPatchScalarField(p, iF, dict),
-    kn_(dict.get<scalar>("kn")),
+    kn_(dict.lookupOrDefault<scalar>("kn", 1e-6)),
     blending_(dict)
-{}
+{
+    if (kn_ < 0)
+    {
+        FatalErrorInFunction
+            << "Roughness height kn must be positive, current value: " << kn_
+            << nl
+            << abort(FatalError);
+    }
+}
 
 
 Foam::roughOmegaWallFunctionFvPatchScalarField::
