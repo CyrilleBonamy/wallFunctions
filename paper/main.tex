@@ -1589,8 +1589,10 @@ references (see the notes in Section~\ref{sec:models}).
 The boundary layers of Section~\ref{sec:george} are computed in two
 dimensions with \code{pimpleFoam} and the $k$--$\omega$ SST model,
 marched to the steady state with local time stepping (maximum Courant
-number $5$) until the initial residuals fall below $10^{-6}$ for the
-pressure and $10^{-7}$ for $U$, $k$ and $\omega$. The
+number $5$) until the initial residuals fall below $10^{-5}$ for the
+pressure, $2\times10^{-6}$ for $U$ and $10^{-7}$ for $k$ and $\omega$
+(about $2000$ iterations); continuing to $13\,000$ iterations changes
+$\utau$ by less than $0.03\,\%$ and $k$ by less than $0.05\,\%$. The
 domain starts $0.1$~m upstream of the blunt leading edge of the plate
 (symmetry plane), where the measured free-stream velocity $U_e$ is
 imposed with a turbulence intensity of $0.5\,\%$ and $\nu_t/\nu = 10$.

@@ -11,7 +11,11 @@ channel approximation:
   at x = 2.90 m, George 2005, Fig. 2.1);
 - uniform inflow U_e with a symmetry plane 0.1 m upstream of the plate,
   slip condition at the top (y = 0.5 m), zero gradient at the outlet;
-- steady simpleFoam with k-omega SST, first cell centre at y+ < 1.
+- pimpleFoam with local time stepping (localEuler) up to the steady state,
+  k-omega SST, first cell centre at y+ < 1; the run stops when the
+  initial residuals of p, U, k and omega fall below 1e-5, 2e-6, 1e-7
+  and 1e-7 (plateau of the local time stepping, about 2000 iterations;
+  continuing to 13000 iterations changes u_tau by less than 0.03 %).
 
 The rough cases are run with the Knopp (k_w > 0) and Fuhrman
 (zero-gradient k) conditions, and the same ks as the one-dimensional
@@ -44,7 +48,7 @@ RUNS = {"case0": ("OF-smooth",),
         "case4": ("Knopp", "Fuhrman"),
         "case6": ("Knopp", "Fuhrman")}
 SMOOTH = CONDITIONS["OF-smooth"]
-ITERATIONS = 6000
+ITERATIONS = 30000  # upper bound, stopped on residuals
 
 HEADER = """FoamFile
 {{
@@ -138,7 +142,7 @@ def make_case(work, case, name):
     write(os.path.join(sysdir, "blockMeshDict"), "dictionary",
           "blockMeshDict", block_mesh())
     write(os.path.join(sysdir, "controlDict"), "dictionary", "controlDict",
-          f"""application     simpleFoam;
+          f"""application     pimpleFoam;
 startFrom       latestTime;
 startTime       0;
 stopAt          endTime;
@@ -168,10 +172,51 @@ functions
         libs            (fieldFunctionObjects);
         writeControl    writeTime;
     }}
+    steadyState
+    {{
+        type            runTimeControl;
+        libs            (utilityFunctionObjects);
+        conditions
+        {{
+            pResidual
+            {{
+                type            equationInitialResidual;
+                groupID         1;
+                fields          (p);
+                value           1e-5;
+                mode            minimum;
+            }}
+            UResidual
+            {{
+                type            equationInitialResidual;
+                groupID         1;
+                fields          (U);
+                value           2e-6;
+                mode            minimum;
+            }}
+            kResidual
+            {{
+                type            equationInitialResidual;
+                groupID         1;
+                fields          (k);
+                value           1e-7;
+                mode            minimum;
+            }}
+            omegaResidual
+            {{
+                type            equationInitialResidual;
+                groupID         1;
+                fields          (omega);
+                value           1e-7;
+                mode            minimum;
+            }}
+        }}
+        satisfiedAction end;
+    }}
 }}
 """)
     write(os.path.join(sysdir, "fvSchemes"), "dictionary", "fvSchemes",
-          """ddtSchemes { default steadyState; }
+          """ddtSchemes { default localEuler; }
 gradSchemes { default Gauss linear; }
 divSchemes
 {
@@ -189,14 +234,14 @@ wallDist { method meshWave; }
     write(os.path.join(sysdir, "fvSolution"), "dictionary", "fvSolution",
           """solvers
 {
-    p
+    "p(Final)?"
     {
         solver          GAMG;
         tolerance       1e-10;
         relTol          0.1;
         smoother        DICGaussSeidel;
     }
-    "(U|k|omega)"
+    "(U|k|omega)(Final)?"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
@@ -204,15 +249,19 @@ wallDist { method meshWave; }
         relTol          0.1;
     }
 }
-SIMPLE
+PIMPLE
 {
+    momentumPredictor yes;
+    nOuterCorrectors 1;
+    nCorrectors     2;
     nNonOrthogonalCorrectors 0;
-    consistent      yes;
-    residualControl { p 1e-6; U 1e-7; "(k|omega)" 1e-7; }
+    maxCo           5;
+    rDeltaTSmoothingCoeff 0.1;
+    rDeltaTDampingCoeff 1;
 }
 relaxationFactors
 {
-    equations { U 0.9; k 0.7; omega 0.7; }
+    equations { "U.*" 0.9; "k.*" 0.7; "omega.*" 0.7; }
 }
 """)
     write(os.path.join(path, "constant", "transportProperties"),
@@ -255,7 +304,7 @@ relaxationFactors
     with open(os.path.join(path, "Allrun"), "w") as f:
         f.write("#!/bin/sh\ncd \"${0%/*}\" || exit 1\n"
                 "blockMesh > log.blockMesh 2>&1\n"
-                "simpleFoam > log 2>&1\n")
+                "pimpleFoam > log 2>&1\n")
     os.chmod(os.path.join(path, "Allrun"), 0o755)
     return path
 
