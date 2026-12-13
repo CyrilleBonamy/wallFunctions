@@ -36,9 +36,15 @@ STYLE = {
     "Aupoix-Cole": dict(color="#7F7F7F", ls=(0, (3, 1)), lw=1.2),
 }
 
+# Figures are drawn at their printed width (text width of the OpenFOAM
+# Journal class: 455 pt = 6.3 in) so that no text is reduced below the
+# journal's minimum (80 % of the 10 pt body text) once included.
+TEXTWIDTH = 6.3  # in
+
 plt.rcParams.update(
     {
         "font.size": 10,
+        "legend.fontsize": 9,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "lines.linewidth": 1.8,
@@ -49,7 +55,7 @@ plt.rcParams.update(
 
 def figure_omega(ksp):
     y1_list = (1.0, 30.0)
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(TEXTWIDTH, 3.0), sharey=True)
     for ax, y1p in zip(axes, y1_list):
         ax.loglog(ksp, omega_wilcox(ksp), label="Wilcox", **STYLE["Wilcox"])
         ax.loglog(ksp, omega_fuhrman(ksp), label="Fuhrman", **STYLE["Fuhrman"])
@@ -67,14 +73,14 @@ def figure_omega(ksp):
         ax.set_title(rf"$y_1^+ = {y1p:g}$", fontsize=10)
         ax.grid(which="major", color="0.92", lw=0.6)
     axes[0].set_ylabel(r"$\omega_w^+ = \omega_w \nu / u_\tau^2$")
-    axes[0].legend(frameon=False, fontsize=9)
+    axes[0].legend(frameon=False)
     fig.savefig(os.path.join(HERE, "omegaWall.pdf"),
                 metadata={"CreationDate": None})
     plt.close(fig)
 
 
 def figure_k_d0(ksp):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.8))
     ax1.semilogx(ksp, k_knopp(ksp), label="Knopp", **STYLE["Knopp"])
     ax1.semilogx(ksp, k_aupoix(ksp), label="Aupoix (Nikuradse)",
                  **STYLE["Aupoix"])
@@ -83,7 +89,7 @@ def figure_k_d0(ksp):
     ax1.set_xlabel(r"$k_s^+$")
     ax1.set_ylabel(r"$k_w^+ = k_w / u_\tau^2$")
     ax1.set_title("wall value of $k$", fontsize=10)
-    ax1.legend(frameon=False, fontsize=8)
+    ax1.legend(frameon=False)
     ax1.grid(color="0.92", lw=0.6)
 
     ax2.semilogx(ksp, d0_plus(ksp) / ksp, color="0.2")
@@ -115,7 +121,8 @@ def limiter_threshold(ksp, model):
 
 
 def figure_threshold(ksp):
-    fig, ax = plt.subplots(figsize=(3.6, 2.9))
+    # included at 0.55 \textwidth
+    fig, ax = plt.subplots(figsize=(0.55 * TEXTWIDTH, 2.9))
     for model in ("Knopp", "Lee"):
         ax.loglog(ksp, limiter_threshold(ksp, model), label=model,
                   **STYLE[model])
@@ -126,9 +133,9 @@ def figure_threshold(ksp):
     ax.set_xlabel(r"$k_s^+$")
     ax.set_ylabel(r"$y_c^+$")
     ax.text(0.97, 0.06, "rough term active below the curves",
-            transform=ax.transAxes, ha="right", fontsize=8, color="0.3")
+            transform=ax.transAxes, ha="right", fontsize=9, color="0.3")
     ax.grid(which="major", color="0.92", lw=0.6)
-    ax.legend(frameon=False, fontsize=9)
+    ax.legend(frameon=False)
     fig.savefig(os.path.join(HERE, "limiterThreshold.pdf"),
                 metadata={"CreationDate": None})
     plt.close(fig)

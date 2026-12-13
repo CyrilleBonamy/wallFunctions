@@ -1,7 +1,10 @@
-# Build the paper: `make` (figures + PDF), `make clean`
-MAIN = main
+# Build the paper: `make` (figures + PDF), `make review` (anonymised
+# version for the double-blind review of the OpenFOAM Journal), `make clean`
+MAIN = FullPaper
 
 all: figures $(MAIN).pdf
+
+review: figures $(MAIN)-review.pdf
 
 FIGURES = figures/omegaWall.pdf figures/kWallAndRoughness.pdf \
           figures/limiterThreshold.pdf figures/sketchChannel.pdf \
@@ -44,14 +47,22 @@ $(RESULTS):
 	@echo "$@ is missing: run the simulations, then make figures-results"
 	@false
 
-$(MAIN).pdf: $(MAIN).tex references.bib $(FIGURES)
-	pdflatex -interaction=nonstopmode $(MAIN)
-	bibtex $(MAIN)
-	pdflatex -interaction=nonstopmode $(MAIN)
-	pdflatex -interaction=nonstopmode $(MAIN)
+# Class and style files of the OpenFOAM Journal template
+# (https://github.com/OpenFOAM-Journal/paperLatexTemplate), unmodified
+TEMPLATE = ofj.cls ofjart.cls tensorNotation.sty finiteVolumeNotation.sty \
+           orcidlink.sty OpenFOAMJournal.pdf
+
+# The review version inputs $(MAIN).tex with \review defined
+%.pdf: %.tex $(MAIN).tex references.bib $(FIGURES) $(TEMPLATE)
+	pdflatex -interaction=nonstopmode $*
+	bibtex $*
+	pdflatex -interaction=nonstopmode $*
+	pdflatex -interaction=nonstopmode $*
 
 clean:
-	rm -f $(MAIN).aux $(MAIN).bbl $(MAIN).blg $(MAIN).log $(MAIN).out $(MAIN).toc \
-	      $(MAIN).fls $(MAIN).fdb_latexmk $(MAIN).pdf
+	for f in $(MAIN) $(MAIN)-review; do \
+	  rm -f $$f.aux $$f.bbl $$f.blg $$f.log $$f.out $$f.toc \
+	        $$f.fls $$f.fdb_latexmk $$f.pdf; \
+	done
 
-.PHONY: all figures figures-results clean
+.PHONY: all review figures figures-results clean

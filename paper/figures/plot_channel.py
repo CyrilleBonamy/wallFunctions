@@ -40,9 +40,14 @@ CASES = {
                      ms=3),
 }
 
+# Drawn at the printed width (text width of the OpenFOAM Journal class,
+# 455 pt = 6.3 in): no text below 80 % of the 10 pt body text once included
+TEXTWIDTH = 6.3  # in
+
 plt.rcParams.update(
     {
         "font.size": 10,
+        "legend.fontsize": 9,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "lines.linewidth": 1.8,
@@ -63,7 +68,7 @@ def main():
     k_dat, zk_dat = np.loadtxt(os.path.join(DATA, "k_rough.txt"),
                                unpack=True)
 
-    fig, (ax_u, ax_k) = plt.subplots(1, 2, figsize=(7.0, 3.4))
+    fig, (ax_u, ax_k) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 3.4))
     print(f"{'case':8s} {'u*':>8s} {'err':>7s} {'ks+':>5s} {'y1+':>5s}"
           f" {'drift':>7s} {'Ub':>6s} {'rms_u':>6s} {'rms_k':>6s}")
     for name, style in CASES.items():
@@ -98,8 +103,11 @@ def main():
     for ax in (ax_u, ax_k):
         ax.set_ylim(1e-2, H / KS)
         ax.grid(which="major", color="0.92", lw=0.6)
-    ax_u.legend(frameon=False, fontsize=8, loc="lower right")
     fig.tight_layout()
+    # shared legend below the panels, so that it hides no curve
+    handles, labels = ax_u.get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, ncol=4, loc="upper center",
+               bbox_to_anchor=(0.5, 0.0))
     fig.savefig(os.path.join(HERE, "roughChannelProfiles.pdf"),
                 metadata={"CreationDate": None})
     plt.close(fig)

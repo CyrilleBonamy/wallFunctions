@@ -10,7 +10,13 @@ and verification of the implementation (appendix).
 Contents
 --------
 
-- `main.tex`: manuscript
+- `FullPaper.tex`: manuscript (OpenFOAM Journal, Full Paper), written with
+  the journal's LaTeX template; `FullPaper-review.tex` builds the anonymised
+  review version (double spacing, line numbers, no authors, repository or
+  acknowledgements)
+- `ofj.cls`, `ofjart.cls`, `tensorNotation.sty`, `finiteVolumeNotation.sty`,
+  `orcidlink.sty`, `OpenFOAMJournal.pdf`: unmodified files of the
+  [journal template](https://github.com/OpenFOAM-Journal/paperLatexTemplate)
 - `references.bib`: bibliography
 - `figures/make_figures.py`: analytical figures (wall values of omega and
   k versus ks+, threshold of the viscous limiter)
@@ -31,8 +37,13 @@ Contents
   `run_george2d.py` and `plot_george2d.py` compute the spatially
   developing boundary layers in two dimensions (cases in
   `studies/george/cases2d/`, not versioned; `george2dProfiles.pdf`)
+- `make_supplementary.sh`: builds `supplementary.zip`, the anonymised
+  supplementary material for the double-blind review (library, tests,
+  tutorials, data and scripts of a committed revision, without author
+  names, affiliations or repository URL; the script fails if any is left)
 - `Makefile`: `make` regenerates the analytical figures and the sketches
-  when their scripts change, and builds `main.pdf`; `make figures-results`
+  when their scripts change, and builds `FullPaper.pdf`; `make review`
+  builds `FullPaper-review.pdf`; `make figures-results`
   regenerates the result figures once the simulations have been run
 
 Workflow

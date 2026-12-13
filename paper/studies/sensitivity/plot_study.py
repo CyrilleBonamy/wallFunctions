@@ -59,9 +59,14 @@ LABEL = {
     "OF-smooth": "OpenFOAM smooth",
 }
 
+# Drawn at the printed width (text width of the OpenFOAM Journal class,
+# 455 pt = 6.3 in): no text below 80 % of the 10 pt body text once included
+TEXTWIDTH = 6.3  # in
+
 plt.rcParams.update(
     {
         "font.size": 10,
+        "legend.fontsize": 9,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "lines.linewidth": 1.5,
@@ -122,7 +127,7 @@ def grid_study(work):
                                - u_dat) ** 2))
         res.setdefault(name, []).append((z[0] * us / NU, us, rms))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 3.0))
     print("grid study (ks = 9.9 mm): y1+, u*/u*exp - 1, rms(u/u*)")
     for name, style in STYLE.items():
         if name not in res:
@@ -142,7 +147,7 @@ def grid_study(work):
     for ax in (ax1, ax2):
         ax.grid(which="major", color="0.92", lw=0.6)
     handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, frameon=False, fontsize=7.5, ncol=4,
+    fig.legend(handles, labels, frameon=False, ncol=2,
                loc="upper center", bbox_to_anchor=(0.5, 0.0))
     fig.tight_layout()
     fig.savefig(os.path.join(FIGS, "gridSensitivity.pdf"),
@@ -171,7 +176,8 @@ def roughness_function(work):
         res.setdefault(name, []).append(
             (ks * us / NU, a_s - intercept(z, ux, us), z[0] * us / NU))
 
-    fig, ax = plt.subplots(figsize=(4.0, 3.2))
+    # axes and legend on the right fill the text width
+    fig, ax = plt.subplots(figsize=(3.4, 3.2))
     ksp = np.logspace(0, 3, 200)
     ax.semilogx(ksp, np.log(1 + 0.3 * ksp) / KAPPA, color="k", lw=1.0,
                 label="Colebrook")
@@ -190,7 +196,7 @@ def roughness_function(work):
     ax.set_ylabel(r"$\Delta U^+$")
     ax.set_ylim(bottom=-1)
     ax.grid(which="major", color="0.92", lw=0.6)
-    ax.legend(frameon=False, fontsize=7.5, loc="center left",
+    ax.legend(frameon=False, loc="center left",
               bbox_to_anchor=(1.02, 0.5))
     fig.savefig(os.path.join(FIGS, "roughnessFunction.pdf"),
                 metadata={"CreationDate": None})

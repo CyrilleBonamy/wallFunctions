@@ -27,7 +27,12 @@ ELEMENT = "#6E6E6E"
 WALL = "#C0392B"
 FLOW = "#1F4E79"
 
-plt.rcParams.update({"font.size": 8, "savefig.bbox": "tight"})
+# Drawn at the printed width (text width of the OpenFOAM Journal class,
+# 455 pt = 6.3 in): no text below 80 % of the 10 pt body text once included
+TEXTWIDTH = 6.3  # in
+SMALL = 8.5  # annotations (pt)
+
+plt.rcParams.update({"font.size": 9, "savefig.bbox": "tight"})
 
 
 def arrow(ax, x0, y0, x1, y1, color="k", lw=0.8, style="-|>", ms=6):
@@ -90,7 +95,7 @@ def model_column(ax, x0, width, y0, y1, n=14, top="symmetryPlane",
             ha="left", va="center", color="0.3")
     if force:
         ax.text(x0 + 0.5 * width, y0 + 0.62 * h, force, ha="center",
-                va="center", fontsize=7.5,
+                va="center", fontsize=SMALL,
                 bbox=dict(fc="white", ec="none", alpha=0.85, pad=1))
 
 
@@ -101,7 +106,8 @@ def panel_title(ax, text):
 
 def channel():
     fig, (ax_e, ax_m) = plt.subplots(
-        1, 2, figsize=(6.6, 2.9), gridspec_kw=dict(width_ratios=[1.45, 1]))
+        1, 2, figsize=(TEXTWIDTH, 2.9),
+        gridspec_kw=dict(width_ratios=[1.45, 1]))
     for ax in (ax_e, ax_m):
         ax.set_aspect("equal")
         ax.axis("off")
@@ -125,19 +131,19 @@ def channel():
     ax.plot([x0, x1], [top, top], color=FLOW, lw=1.0)
     ax.plot([x0, x1], [bottom, bottom], color="k", lw=0.7, ls=(0, (4, 2)))
     ax.text(x1 + 0.02, bottom, "theoretical\nbottom", va="center",
-            fontsize=7)
-    ax.text(x1 + 0.02, top, "free surface", va="center", fontsize=7)
+            fontsize=SMALL)
+    ax.text(x1 + 0.02, top, "free surface", va="center", fontsize=SMALL)
     ax.plot([1.30, 1.36, 1.42], [top + 0.035, top, top + 0.035],
             color=FLOW, lw=0.8)
     log_profile(ax, 0.32, bottom, top, 0.55)
-    ax.text(0.95, 0.5 * (bottom + top) + 0.12,
+    ax.text(1.0, top - 0.04,
             r"$U_b = 0.22$ m/s" "\n" r"$u_\tau^{\mathrm{exp}} = 0.021$ m/s",
-            color=FLOW)
+            color=FLOW, va="top")
     dimension(ax, 0.16, bottom, top, r"$h = 62$ mm")
     arrow(ax, 1.22, crest + 0.12, 1.22, crest, ms=4)
-    ax.text(1.22, crest + 0.13, r"stones $d = 7$ mm" "\n"
+    ax.text(1.0, crest + 0.13, r"stones $d = 7$ mm" "\n"
             r"$k_s = 9.9$ mm, $k_s^+ \approx 210$",
-            ha="center", va="bottom", fontsize=7)
+            ha="left", va="bottom", fontsize=SMALL)
     ax.text(0.75, floor - 0.1, r"water, $\nu = 9.6\times10^{-7}$ m$^2$/s",
             ha="center", va="top")
     ax.set_xlim(-0.05, 1.85)
@@ -153,7 +159,7 @@ def channel():
                            r"$\nu_{t,w}$", force="")
     log_profile(ax, 0.95, 0.0, 0.67, 0.3)
     ax.text(1.28, 0.42, r"$U_b$ imposed" "\n(meanVelocity-\nForce)",
-            fontsize=7, color=FLOW)
+            fontsize=SMALL, color=FLOW)
     dimension(ax, 0.12, 0.0, 0.67, r"$h$")
     ax.text(0.38, -0.2, r"$y$ only: $U(y)$, $k(y)$, $\omega(y)$",
             ha="center", va="top")
@@ -165,7 +171,7 @@ def channel():
 
 
 def george():
-    fig = plt.figure(figsize=(6.6, 3.3))
+    fig = plt.figure(figsize=(TEXTWIDTH, 3.3))
     ax_e = fig.add_axes([0.0, 0.32, 0.62, 0.6])
     ax_t = fig.add_axes([0.0, 0.0, 0.3, 0.3])
     ax_s = fig.add_axes([0.32, 0.0, 0.3, 0.3])
@@ -225,9 +231,9 @@ def george():
     pa = np.array([0.0, 0.0])
     pb = np.array([np.cos(rot), np.sin(rot)]) * D
     arrow(ax, *pa, *pb, style="<|-|>", ms=4, lw=0.6)
-    ax.text(0.5 * pb[0] + 0.05, 0.5 * pb[1] - 0.15, r"$D$", va="top")
-    ax.text(-2.3, -1.25, r"top view: $d = 1.98$ mm, $D = 5.49$ mm," "\n"
-            r"staggered ($45^\circ$)", va="top", fontsize=7)
+    ax.text(0.5 * pb[0] + 0.25, 0.5 * pb[1] - 0.1, r"$D$", va="center")
+    ax.text(-2.3, -1.25, r"top view, staggered ($45^\circ$):" "\n"
+            r"$d = 1.98$ mm, $D = 5.49$ mm", va="top", fontsize=SMALL)
     ax.set_xlim(-2.4, 2.3)
     ax.set_ylim(-1.9, 1.5)
 
@@ -239,14 +245,14 @@ def george():
                                    ec="none"))
     ax.add_patch(patches.Rectangle((1.82, 0), 0.36, 0.5, fc=ELEMENT,
                                    ec="none"))
-    ax.plot([-1.2, 2.4], [0.18, 0.18], color="k", lw=0.6, ls=(0, (3, 2)))
+    ax.plot([-0.3, 2.4], [0.18, 0.18], color="k", lw=0.6, ls=(0, (3, 2)))
     ax.text(2.45, 0.18, r"$\varepsilon$", va="center")
     dimension(ax, -0.45, 0.0, 0.5, r"$h_e$")
     ax.plot([0.5, 0.5], [0.0, 1.35], color=FLOW, lw=0.8)
     ax.text(0.55, 1.35, r"profile at $x/D = 0.5$", color=FLOW, va="top",
-            fontsize=7)
-    ax.text(-1.15, -0.2, r"side view: $h_e = 0.38$, 0.76, 1.52 mm",
-            va="top", fontsize=7)
+            fontsize=SMALL)
+    ax.text(-1.15, -0.2, "side view:\n" r"$h_e = 0.38$, 0.76, 1.52 mm",
+            va="top", fontsize=SMALL)
     ax.set_xlim(-1.3, 2.7)
     ax.set_ylim(-0.75, 1.5)
 
@@ -258,11 +264,11 @@ def george():
     model_column(ax, 0.3, 0.16, 0.0, 0.67, top_note="",
                  wall_note=r"rough wall, $k_s$ from $\Delta U^+$")
     log_profile(ax, 0.95, 0.0, 0.67, 0.3)
-    ax.text(1.28, 0.42,
+    ax.text(1.32, 0.42,
             r"$U_b$ from" "\n" r"$u_\tau^{\mathrm{exp}}$, $\Delta U^+$",
-            fontsize=7, color=FLOW)
+            fontsize=SMALL, color=FLOW)
     dimension(ax, 0.12, 0.0, 0.67, r"$h = \delta$")
-    ax.text(0.38, -0.2, "inner region compared:\n"
+    ax.text(0.38, -0.3, "inner region compared:\n"
             r"$3h_e \leq y \leq 0.2\,\delta$",
             ha="center", va="top")
     ax.set_xlim(-0.1, 1.65)

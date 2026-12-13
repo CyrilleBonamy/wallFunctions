@@ -48,9 +48,13 @@ STYLE = {
                      ms=2.5),
 }
 
+# Drawn at the printed width (text width of the OpenFOAM Journal class,
+# 455 pt = 6.3 in): no text below 80 % of the 10 pt body text once included
+TEXTWIDTH = 6.3  # in
+
 plt.rcParams.update(
     {
-        "font.size": 9,
+        "font.size": 9.5, "axes.titlesize": "medium",
         "axes.spines.top": False,
         "axes.spines.right": False,
         "lines.linewidth": 1.4,
@@ -93,7 +97,7 @@ def main():
     print(f"smooth intercept of the model: {a_smooth:.2f}")
 
     order = ("case0", "case2", "case4", "case6")
-    fig, axes = plt.subplots(2, 4, figsize=(10.0, 5.0), sharey="row")
+    fig, axes = plt.subplots(2, 4, figsize=(TEXTWIDTH, 4.8), sharey="row")
     print(f"{'case':6s} {'condition':12s} {'ks+':>5s} {'u_tau':>6s}"
           f" {'err':>6s} {'dU+':>5s} {'dU+exp':>6s} {'rms_u':>6s}"
           f" {'rms_k':>6s}")
@@ -161,9 +165,10 @@ def main():
             if lb not in labels:
                 handles.append(hd)
                 labels.append(lb)
-    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False,
-               bbox_to_anchor=(0.5, 1.06))
     fig.tight_layout()
+    # legend below the panels, clear of the titles
+    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
     fig.savefig(os.path.join(FIGURES, "georgeProfiles.pdf"),
                 metadata={"CreationDate": None})
     fig.savefig(os.path.join(HERE, "georgeProfiles.png"), dpi=90)

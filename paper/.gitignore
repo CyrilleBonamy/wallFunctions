@@ -8,7 +8,14 @@
 *.fls
 *.synctex.gz
 main.pdf
+FullPaper.pdf
+FullPaper-review.pdf
 studies/sensitivity/cases/
 studies/george/cases/
 studies/george/cases2d/
 studies/george/*.png
+*.nav
+*.snm
+*.vrb
+slides/slides.pdf
+supplementary.zip

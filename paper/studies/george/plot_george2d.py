@@ -26,10 +26,18 @@ from plot_george import (DATA, ELEMENT, FIGURES, STYLE, TITLES,  # noqa: E402
 from run_george import CASES, NU, ks_of  # noqa: E402
 from run_george2d import RUNS  # noqa: E402
 
+# numpy >= 2.0 renamed trapz to trapezoid
+trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 X_MEAS = 2.90
 
-plt.rcParams.update({"font.size": 9, "axes.spines.top": False,
+# Drawn at the printed width (text width of the OpenFOAM Journal class,
+# 455 pt = 6.3 in): no text below 80 % of the 10 pt body text once included
+TEXTWIDTH = 6.3  # in
+
+plt.rcParams.update({"font.size": 9.5, "axes.titlesize": "medium",
+                     "axes.spines.top": False,
                      "axes.spines.right": False, "lines.linewidth": 1.4,
                      "savefig.bbox": "tight"})
 
@@ -60,7 +68,7 @@ def momentum_thickness(y, u, ue, delta):
     """Momentum thickness, integrated from the wall to delta."""
     sel = (y >= 0) & (y <= delta)
     uu = u[sel]
-    return float(np.trapezoid(uu / ue * (1 - uu / ue), y[sel]))
+    return float(trapezoid(uu / ue * (1 - uu / ue), y[sel]))
 
 
 def main():
@@ -70,7 +78,7 @@ def main():
     args = parser.parse_args()
 
     order = ("case0", "case2", "case4", "case6")
-    fig, axes = plt.subplots(2, 4, figsize=(10.0, 5.0), sharey="row")
+    fig, axes = plt.subplots(2, 4, figsize=(TEXTWIDTH, 4.8), sharey="row")
     a_smooth = None
     print(f"{'case':6s} {'run':14s} {'ks+':>5s} {'u_tau':>6s} {'err':>6s}"
           f" {'delta':>6s} {'d_exp':>6s} {'theta':>6s}"
@@ -150,9 +158,10 @@ def main():
             if lb not in labels:
                 handles.append(hd)
                 labels.append(lb)
-    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False,
-               bbox_to_anchor=(0.5, 1.06))
     fig.tight_layout()
+    # legend below the panels, clear of the titles
+    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False,
+               bbox_to_anchor=(0.5, 0.0))
     fig.savefig(os.path.join(FIGURES, "george2dProfiles.pdf"),
                 metadata={"CreationDate": None})
     fig.savefig(os.path.join(HERE, "george2dProfiles.png"), dpi=90)
