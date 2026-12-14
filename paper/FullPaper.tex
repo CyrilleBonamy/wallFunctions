@@ -83,10 +83,9 @@
 
 \begin{document}
 
-\title[Rough-Wall Boundary Conditions for $k$--$\omega$ Models in \OF]{Rough-Wall
-Boundary Conditions for $k$--$\omega$ Models of Incompressible Turbulent
-Flows: Formulations, Implementation in \OF and Assessment Against
-Measurements}
+\title[\texttt{roughWallFunctions}: Rough-Wall Conditions for
+$k$--$\omega$ Models]{\texttt{roughWallFunctions}: An \OF Library of
+Rough-Wall Boundary Conditions for $k$--$\omega$ Turbulence Models}
 
 %    Author information - hidden in review mode (double-blind review)
 \ifdefined\review
@@ -106,6 +105,10 @@ Measurements}
 \author[R. Chassagne]{R\'emi Chassagne$^1$}
 \author[M. Kaczmarek]{Maxime Kaczmarek$^1$}
 \author[T. Nagel]{Tim Nagel$^1$}
+\fi
+%    Running head of the even pages: the list of nine authors is too long
+\ifdefined\review\else
+\renewcommand{\shortauthors}{C. Bonamy et al.}
 \fi
 
 \begin{abstract}
@@ -549,9 +552,9 @@ same expression of $k_w^+$
   \end{aligned}
   \label{eq:aupoix-cole}
 \end{equation}
-with $k_w = k_w^+ \utau^2$ and $\omega_w = \omega_w^+ \utau^2/\nu$. The
-conditions \code{aupoixkWallFunction} and \code{aupoixOmegaWallFunction}
-implement these expressions; the keyword \code{correlation} selects
+with $k_w = k_w^+ \utau^2$ and $\omega_w = \omega_w^+ \utau^2/\nu$. These
+expressions are implemented in \code{aupoixkWallFunction} and
+\code{aupoixOmegaWallFunction}; the keyword \code{correlation} selects
 \code{Nikuradse} (default) or \code{Colebrook}, and both conditions must
 use the same value. For $\kplus \to 0$, $k_w \to 0$ and $\omega_w^+$
 tends to $400\,000/k_s^{+4}$ or $300/k_s^{+2}$, i.e.\ to a smooth wall. In
@@ -1155,7 +1158,7 @@ Fuhrman et~al.~\cite{Fuhrman2010} for $k_w = 0$. Table~\ref{tab:kbc} gives the r
   the zero-gradient condition, or with $k_w = 0$ and $F_3$ for
   Fuhrman ($K_r = 80$).}
   \label{tab:kbc}
-  \footnotesize
+  \small
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lcccccc}
     \toprule
@@ -1621,7 +1624,7 @@ shear stress, not from $k$.
   refer to the friction velocity (channel, Section~\ref{sec:channel}) or to
   $\Delta U^+$ (boundary layers, Section~\ref{sec:george}).}
   \label{tab:recommendations}
-  \footnotesize
+  \small
   \renewcommand{\arraystretch}{1.15}
   \setlength{\tabcolsep}{4pt}
   \newcolumntype{L}[1]{>{\raggedright\arraybackslash\hyphenpenalty=10000\exhyphenpenalty=10000}p{#1}}
