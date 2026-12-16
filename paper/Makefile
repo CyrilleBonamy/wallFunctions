@@ -10,7 +10,7 @@ FIGURES = figures/omegaWall.pdf figures/kWallAndRoughness.pdf \
           figures/limiterThreshold.pdf figures/sketchChannel.pdf \
           figures/sketchGeorge.pdf figures/roughnessFunction.pdf \
           figures/gridSensitivity.pdf figures/roughChannelProfiles.pdf \
-          figures/georgeProfiles.pdf figures/george2dProfiles.pdf
+          figures/georgeProfiles.pdf
 
 # Diagrams and sketches (no simulation results needed). They are
 # rebuilt only when their script changes: the PDFs are tracked, and a
@@ -35,8 +35,7 @@ figures: $(DIAGRAMS) $(SKETCHES)
 # Result figures: they read the cases of studies/ and tutorials/, so the
 # simulations must have been run first (see studies/).
 RESULTS = figures/roughnessFunction.pdf figures/gridSensitivity.pdf \
-          figures/roughChannelProfiles.pdf figures/georgeProfiles.pdf \
-          figures/george2dProfiles.pdf
+          figures/roughChannelProfiles.pdf figures/georgeProfiles.pdf
 
 figures-results:
 	cd figures && python3 plot_channel.py

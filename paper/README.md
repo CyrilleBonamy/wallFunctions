@@ -31,12 +31,13 @@ Contents
 - `studies/sensitivity/plot_study.py`: post-processing of the study
   (`gridSensitivity.pdf`, `roughnessFunction.pdf` and the tables)
 - `studies/george/`: rough-wall boundary layers of George (2005):
-  digitized profiles (`data/`), `run_george.py` (one-dimensional air
-  channels, cases written in `studies/george/cases/`, not versioned) and
-  `plot_george.py` (`georgeProfiles.pdf` and the table of results);
-  `run_george2d.py` and `plot_george2d.py` compute the spatially
-  developing boundary layers in two dimensions (cases in
-  `studies/george/cases2d/`, not versioned; `george2dProfiles.pdf`)
+  digitized profiles (`data/`); `run_george2d.py` and `plot_george2d.py`
+  compute the spatially developing boundary layers in two dimensions,
+  as in the paper (cases in `studies/george/cases2d/`, not versioned;
+  `georgeProfiles.pdf` and the table of results); `run_george.py` and
+  `plot_george.py` give the cheaper one-dimensional air channels (cases
+  in `studies/george/cases/`, not versioned; `george1dProfiles.png`),
+  used only for comparison
 - `make_supplementary.sh`: builds `supplementary.zip`, the anonymised
   supplementary material for the double-blind review (library, tests,
   tutorials, data and scripts of a committed revision, without author
@@ -60,11 +61,12 @@ cd paper/studies/sensitivity
 python3 run_study.py --work cases --jobs 4
 python3 plot_study.py --work cases
 
-# rough-wall boundary layers of George (2005), 22 short cases
+# rough-wall boundary layers of George (2005): one-dimensional channels
+# (22 short cases, for comparison), then the two-dimensional boundary
+# layers of the paper (22 cases of about 10 min on one core)
 cd ../george
 python3 run_george.py --work cases --jobs 4
 python3 plot_george.py --work cases
-# two-dimensional boundary layers, 7 cases of about 10 min on one core
 python3 run_george2d.py --work cases2d --jobs 4
 python3 plot_george2d.py --work cases2d --work1d cases
 

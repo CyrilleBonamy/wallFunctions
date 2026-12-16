@@ -17,9 +17,13 @@ channel approximation:
   and 1e-7 (plateau of the local time stepping, about 2000 iterations;
   continuing to 13000 iterations changes u_tau by less than 0.03 %).
 
-The rough cases are run with the Knopp (k_w > 0) and Fuhrman
-(zero-gradient k) conditions, and the same ks as the one-dimensional
-cases (Nikuradse law from DeltaU+).
+The rough cases are run with all the conditions of the library, with
+the same k conditions as in the channel (run_study.CONDITIONS) and the
+same ks as the one-dimensional cases (Nikuradse law from DeltaU+).
+RoughLog (roughOmegaWallFunction + nutkRoughWallFunction) is run on a
+grid whose first cell centre lies at y+ ~ 30 (based on the measured
+u_tau), with the standard wall functions on the smooth part of the
+plate.
 
 Usage (OpenFOAM environment loaded, libroughWallFunctions.so reachable):
     nice -10 python3 run_george2d.py --work cases2d --jobs 4
@@ -39,13 +43,14 @@ from run_study import CONDITIONS, run_case  # noqa: E402
 X_IN, X_ROUGH, X_OUT = -0.1, 0.46, 3.3  # m
 HEIGHT = 0.5  # m
 DY1 = 1.5e-5  # first cell height [m]: y1+ ~ 0.4-0.6
+COARSE_Y1PLUS = 30.0  # RoughLog: first cell centre in the log layer
 RATIO = 1.06  # wall-normal expansion ratio
 DX = 5e-3  # streamwise cell size on the plate [m]
 U_E = {"case0": 26.97, "case2": 27.34, "case4": 27.37, "case6": 27.20}
-RUNS = {"case0": ("OF-smooth",),
-        "case2": ("Knopp", "Fuhrman"),
-        "case4": ("Knopp", "Fuhrman"),
-        "case6": ("Knopp", "Fuhrman")}
+ROUGH = ("Wilcox", "Fuhrman", "Knopp", "Lee", "Aupoix", "Aupoix-Cole",
+         "RoughLog")
+RUNS = {"case0": ("OF-smooth",), "case2": ROUGH, "case4": ROUGH,
+        "case6": ROUGH}
 SMOOTH = CONDITIONS["OF-smooth"]
 ITERATIONS = 30000  # upper bound, stopped on residuals
 
@@ -70,8 +75,15 @@ def entries(text):
                      for e in text.split(";") if e.strip())
 
 
-def block_mesh():
-    ny = math.ceil(math.log(1 + HEIGHT * (RATIO - 1) / DY1)
+def first_cell(case, name):
+    """Height of the first cell [m]."""
+    if name == "RoughLog":
+        return 2 * COARSE_Y1PLUS * NU / CASES[case][1]
+    return DY1
+
+
+def block_mesh(dy1=DY1):
+    ny = math.ceil(math.log(1 + HEIGHT * (RATIO - 1) / dy1)
                    / math.log(RATIO))
     gy = RATIO ** (ny - 1)
     n_in = 20
@@ -139,7 +151,7 @@ def make_case(work, case, name):
               "frontAndBack": "type empty"}
     sysdir = os.path.join(path, "system")
     write(os.path.join(sysdir, "blockMeshDict"), "dictionary",
-          "blockMeshDict", block_mesh())
+          "blockMeshDict", block_mesh(first_cell(case, name)))
     write(os.path.join(sysdir, "controlDict"), "dictionary", "controlDict",
           f"""application     pimpleFoam;
 startFrom       latestTime;

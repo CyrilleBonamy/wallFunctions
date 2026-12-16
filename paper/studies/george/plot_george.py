@@ -3,7 +3,8 @@ Post-processing of the George (2005) boundary layers (run_george.py).
 
     python3 plot_george.py [--work cases]
 
-Writes ../../figures/georgeProfiles.pdf and prints, for each case and
+Writes george1dProfiles.png (the paper uses the two-dimensional
+boundary layers of plot_george2d.py) and prints, for each case and
 condition, the friction velocity, the roughness function and the r.m.s.
 differences with the measured u+ and k+ in the inner region,
 3 k < y - eps < 0.2 delta, above the layer where the flow depends on the
@@ -169,9 +170,7 @@ def main():
     # legend below the panels, clear of the titles
     fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False,
                bbox_to_anchor=(0.5, 0.0))
-    fig.savefig(os.path.join(FIGURES, "georgeProfiles.pdf"),
-                metadata={"CreationDate": None})
-    fig.savefig(os.path.join(HERE, "georgeProfiles.png"), dpi=90)
+    fig.savefig(os.path.join(HERE, "george1dProfiles.png"), dpi=90)
     plt.close(fig)
 
 

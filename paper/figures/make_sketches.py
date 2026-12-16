@@ -5,7 +5,7 @@ Conceptual sketches of the two validation cases (not to scale).
 
 Writes sketchChannel.pdf (rough open channel of Fuhrman et al. 2010) and
 sketchGeorge.pdf (rough-wall boundary layers of George 2005). Each figure
-shows the experiment (left) and the one-dimensional model (right).
+shows the experiment (left) and the model (right).
 """
 
 import os
@@ -256,23 +256,42 @@ def george():
     ax.set_xlim(-1.3, 2.7)
     ax.set_ylim(-0.75, 1.5)
 
-    # (b) model
+    # (b) two-dimensional model of the plate (not to scale)
     ax = ax_m
-    panel_title(ax, "(b) One-dimensional model")
-    ax.add_patch(patches.Rectangle((0.3, 0.0), 0.16, 0.67, fc=AIR,
-                                   ec="none"))
-    model_column(ax, 0.3, 0.16, 0.0, 0.67, top_note="",
-                 wall_note=r"rough wall, $k_s$ from $\Delta U^+$")
-    log_profile(ax, 0.95, 0.0, 0.67, 0.3)
-    ax.text(1.32, 0.42,
-            r"$U_b$ from" "\n" r"$u_\tau^{\mathrm{exp}}$, $\Delta U^+$",
-            fontsize=SMALL, color=FLOW)
-    dimension(ax, 0.12, 0.0, 0.67, r"$h = \delta$")
-    ax.text(0.38, -0.3, "inner region compared:\n"
+    panel_title(ax, "(b) Two-dimensional model")
+    x0, xs0, xr0, x1, top = 0.0, 0.12, 0.38, 1.6, 0.9
+    ax.add_patch(patches.Rectangle((x0, 0.0), x1 - x0, top, fc=AIR,
+                                   ec="0.35", lw=0.5))
+    ax.plot([x0, xs0], [0, 0], color="0.2", lw=1.0, ls=(0, (4, 2)))
+    ax.plot([xs0, xr0], [0, 0], color="0.2", lw=2.2)
+    ax.plot([xr0, x1], [0, 0], color=WALL, lw=2.2)
+    for y in (0.25, 0.45, 0.65):
+        arrow(ax, x0 + 0.01, y, x0 + 0.16, y, color=FLOW, ms=4)
+    ax.text(x0 - 0.03, 0.5 * top, r"inlet: $U_e$, $Tu = 0.5\,\%$",
+            rotation=90, ha="right", va="center", fontsize=SMALL)
+    ax.text(x1 + 0.03, 0.5 * top, "outlet", rotation=90, ha="left",
+            va="center", fontsize=SMALL)
+    ax.text(0.5 * (x0 + x1), top + 0.03, "slip", ha="center",
+            va="bottom", fontsize=SMALL)
+    xs = np.linspace(xs0, x1, 100)
+    dl = 0.05 + 0.12 * (xs - xs0) ** 0.8
+    dl += 0.05 * np.clip(xs - xr0, 0.0, None) ** 0.8
+    ax.plot(xs, dl, color=FLOW, lw=0.9, ls=(0, (4, 2)))
+    xm = 1.4
+    dm = np.interp(xm, xs, dl)
+    log_profile(ax, xm, 0.0, dm, 0.14, n=4, rough=0.08)
+    arrow(ax, xm, -0.2, xm, -0.04, ms=4)
+    ax.text(xm, -0.21, "2.90 m", ha="center", va="top", fontsize=SMALL)
+    ax.text(0.5 * (xs0 + xr0), -0.05, "smooth", ha="center", va="top",
+            fontsize=SMALL)
+    ax.text(0.5 * (xr0 + xm) - 0.05, -0.05, r"rough, $k_s$" "\n"
+            r"from $\Delta U^+$", ha="center", va="top", color=WALL,
+            fontsize=SMALL)
+    ax.text(0.5 * (x0 + x1), -0.5, "inner region compared:\n"
             r"$3h_e \leq y \leq 0.2\,\delta$",
             ha="center", va="top")
-    ax.set_xlim(-0.1, 1.65)
-    ax.set_ylim(-0.4, 0.95)
+    ax.set_xlim(-0.2, 1.75)
+    ax.set_ylim(-0.85, 1.1)
     fig.savefig(os.path.join(HERE, "sketchGeorge.pdf"),
                 metadata={"CreationDate": None})
     plt.close(fig)

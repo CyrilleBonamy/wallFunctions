@@ -5,10 +5,11 @@ Post-processing of the two-dimensional boundary layers (run_george2d.py).
 
 Extracts the profiles at the measurement station x = 2.90 m, prints the
 friction velocity, the boundary-layer thickness delta_99.5, the momentum
-thickness theta, the roughness function and the mean k+ over the inner
-region, and writes
-../../figures/george2dProfiles.pdf, with the one-dimensional channel
-results (Knopp condition) for comparison.
+thickness theta, the roughness function, the r.m.s. difference with the
+measured u+ and the mean k+ over the inner region, and writes
+../../figures/georgeProfiles.pdf. The roughness function of the
+one-dimensional channels of run_george.py (each referred to its own
+smooth intercept) is printed for comparison when they are available.
 """
 
 import argparse
@@ -71,6 +72,25 @@ def momentum_thickness(y, u, ue, delta):
     return float(trapezoid(uu / ue * (1 - uu / ue), y[sel]))
 
 
+def roughness_function_1d(work1d, case, name, lo, hi, cache={}):
+    """DeltaU+ of the one-dimensional channel, referred to the smooth
+    intercept of the one-dimensional smooth case; nan if not run."""
+    def a_of(c, n):
+        path = os.path.join(work1d, c, n)
+        log = os.path.join(path, "log")
+        if not os.path.isfile(log) or "\nEnd" not in open(log).read():
+            return np.nan
+        z, ux, _, us = read_case(path)
+        if c == "case0":
+            lo0, hi0 = 50 * NU / CASES[c][1], 0.2 * CASES[c][0]
+        else:
+            lo0, hi0 = lo, hi
+        return intercept(z * us / NU, ux / us, lo0 * us / NU, hi0 * us / NU)
+    if "smooth" not in cache:
+        cache["smooth"] = a_of("case0", "OF-smooth")
+    return cache["smooth"] - a_of(case, name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", default=os.path.join(HERE, "cases2d"))
@@ -80,10 +100,10 @@ def main():
     order = ("case0", "case2", "case4", "case6")
     fig, axes = plt.subplots(2, 4, figsize=(TEXTWIDTH, 4.8), sharey="row")
     a_smooth = None
-    print(f"{'case':6s} {'run':14s} {'ks+':>5s} {'u_tau':>6s} {'err':>6s}"
-          f" {'delta':>6s} {'d_exp':>6s} {'theta':>6s}"
-          f" {'th_exp':>6s} {'dU+':>5s} {'dU+exp':>6s}"
-          f" {'k+':>5s} {'k+exp':>6s}")
+    print(f"{'case':6s} {'run':12s} {'ks+':>5s} {'y1+':>5s} {'u_tau':>6s}"
+          f" {'err':>6s} {'delta':>6s} {'d_exp':>6s} {'theta':>6s}"
+          f" {'th_exp':>6s} {'th_err':>6s} {'dU+':>5s} {'dU+exp':>6s}"
+          f" {'rms_u':>5s} {'k+':>5s} {'k+exp':>6s} {'dU+1D':>6s}")
     for col, case in enumerate(order):
         d_exp, ut_exp, du_exp = CASES[case]
         kel, eps_plus = ELEMENT[case]
@@ -98,43 +118,42 @@ def main():
         yk = yk * d_exp - eps
         lo = max(3 * kel, 50 * NU / ut_exp)
         hi = 0.2 * d_exp
+        sel_u = (yu * NU / ut_exp >= lo) & (yu * NU / ut_exp <= hi)
         sel_k = (yk >= lo) & (yk <= hi)
         k_exp = np.mean(kk[sel_k])
         ax_u, ax_k = axes[0, col], axes[1, col]
         for name in RUNS[case]:
-            for dim in ("2D", "1D"):
-                if dim == "1D" and name == "Fuhrman":
-                    continue
-                path = os.path.join(args.work if dim == "2D" else
-                                    args.work1d, case, name)
-                if not os.path.isfile(os.path.join(path, "log")):
-                    continue
-                if dim == "2D":
-                    y, ux, k, us, ue, delta = profile_2d(path)
-                else:
-                    y, ux, k, us = read_case(path)
-                    delta = CASES[case][0]
-                    ue = ux.max()
-                yp, up = y * us / NU, ux / us
-                a = intercept(yp, up, lo * us / NU, hi * us / NU)
-                if case == "case0" and dim == "2D":
-                    a_smooth = a
-                du = (a_smooth - a) if a_smooth is not None else np.nan
-                sel = (y >= lo) & (y <= hi)
-                kp = np.mean(k[sel] / us**2)
-                th = momentum_thickness(y, ux, ue, delta)
-                ksp = ks_of(case) * us / NU if du_exp > 0 else 0.0
-                print(f"{case:6s} {dim + ' ' + name:14s} {ksp:5.0f}"
-                      f" {us:6.3f} {us / ut_exp - 1:+6.1%}"
-                      f" {delta * 1e3:6.1f} {d_exp * 1e3:6.1f}"
-                      f" {th * 1e3:6.2f} {th_exp * 1e3:6.2f} {du:5.1f}"
-                      f" {du_exp:6.1f} {kp:5.2f} {k_exp:6.2f}")
-                style = dict(STYLE[name])
-                if dim == "1D":
-                    style.update(color="0.55", ls=(0, (1, 1)), lw=1.4)
-                label = f"{name} ({dim})"
-                ax_u.semilogx(yp, up, label=label, **style)
-                ax_k.semilogx(y / delta, k / us**2, **style)
+            path = os.path.join(args.work, case, name)
+            log = os.path.join(path, "log")
+            if not os.path.isfile(log) or "\nEnd" not in open(log).read():
+                print(f"{case:6s} {name:12s} not run or not finished")
+                continue
+            y, ux, k, us, ue, delta = profile_2d(path)
+            yp, up = y * us / NU, ux / us
+            a = intercept(yp, up, lo * us / NU, hi * us / NU)
+            if case == "case0":
+                a_smooth = a
+            du = a_smooth - a
+            rms_u = np.sqrt(np.mean(
+                (np.interp(np.log(yu[sel_u]), np.log(yp), up)
+                 - uu[sel_u]) ** 2))
+            sel = (y >= lo) & (y <= hi)
+            kp = np.mean(k[sel] / us**2)
+            th = momentum_thickness(y, ux, ue, delta)
+            ksp = ks_of(case) * us / NU if du_exp > 0 else 0.0
+            du1 = (roughness_function_1d(args.work1d, case, name, lo, hi)
+                   if case != "case0" else 0.0)
+            print(f"{case:6s} {name:12s} {ksp:5.0f} {yp[0]:5.2f} {us:6.3f}"
+                  f" {us / ut_exp - 1:+6.1%}"
+                  f" {delta * 1e3:6.1f} {d_exp * 1e3:6.1f}"
+                  f" {th * 1e3:6.2f} {th_exp * 1e3:6.2f}"
+                  f" {th / th_exp - 1:+6.1%} {du:5.2f} {du_exp:6.1f}"
+                  f" {rms_u:5.2f} {kp:5.2f} {k_exp:6.2f} {du1:6.2f}")
+            label = "OpenFOAM smooth" if name == "OF-smooth" else name
+            ax_u.semilogx(yp, up, label=label, **STYLE[name])
+            ax_k.semilogx(y / delta, k / us**2, **STYLE[name])
+        if case == "case0":
+            print(f"smooth intercept of the model (2D): {a_smooth:.2f}")
         mk = dict(color="0.15", marker="o", s=10, facecolors="none",
                   zorder=5, lw=0.7)
         ax_u.scatter(yu, uu, label="George (2005)", **mk)
@@ -160,11 +179,11 @@ def main():
                 labels.append(lb)
     fig.tight_layout()
     # legend below the panels, clear of the titles
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False,
+    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False,
                bbox_to_anchor=(0.5, 0.0))
-    fig.savefig(os.path.join(FIGURES, "george2dProfiles.pdf"),
+    fig.savefig(os.path.join(FIGURES, "georgeProfiles.pdf"),
                 metadata={"CreationDate": None})
-    fig.savefig(os.path.join(HERE, "george2dProfiles.png"), dpi=90)
+    fig.savefig(os.path.join(HERE, "georgeProfiles.png"), dpi=90)
     plt.close(fig)
 
 
