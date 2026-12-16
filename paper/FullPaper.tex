@@ -317,8 +317,17 @@ for the measurements.
 \subsection{Effect of roughness on the mean velocity profile}
 
 In the logarithmic region the mean velocity follows
-$u^+ = \kappa^{-1}\ln y^+ + A$. The intercept takes the value $A_s$ over
-a smooth wall and is reduced over a rough wall by the roughness function
+$u^+ = \kappa^{-1}\ln y^+ + A$. Over a smooth wall the intercept
+$A = A_s$ is non-zero because the logarithmic profile does not extend
+down to the wall: the viscous sublayer and the buffer layer set its
+virtual origin at $y_0^+ = \exp(-\kappa A_s)$, where the extrapolated
+log law vanishes. The OpenFOAM wall functions write the smooth log law as
+$u^+ = \kappa^{-1}\ln(E y^+)$ with $E = 9.8$ and $\kappa = 0.41$, that
+is $A_s = \kappa^{-1}\ln E \approx 5.6$ and $y_0^+ = 1/E \approx 0.10$;
+experimental values are closer to $A_s \approx 5.0$--$5.2$, and in the
+comparisons below $A_s$ is taken from the smooth case of each data set.
+Roughness disrupts these near-wall layers and shifts the logarithmic
+profile downwards; this shift defines the roughness function
 $\Delta U^+ = A_s - A$. Written with $k_s$, the rough-wall profile is
 \begin{equation}
   u^+ = \frac{1}{\kappa} \ln\left(\frac{y}{k_s}\right) + B_r(\kplus),
