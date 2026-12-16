@@ -1,10 +1,13 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
-Two-dimensional, spatially developing boundary layers of George (2005).
+Two-dimensional, spatially developing boundary layers of George (2005),
+Section 5.3 of the paper (post-processing: plot_george2d.py).
 
-The one-dimensional channels of run_george.py give k+ ~ 3.2 in the inner
-region, against about 4.5 measured. This script computes the boundary
-layers themselves, to check whether the difference comes from the
-channel approximation:
+The boundary layers develop over the rough fetch, so they are computed
+on a flat plate:
 - flat plate from x = 0 (blunt leading edge that trips the boundary layer
   in the experiments), smooth up to x = 0.46 m, rough from 0.46 m to the
   end of the domain (fetch of 2.44 m upstream of the measurement station
@@ -18,12 +21,23 @@ channel approximation:
   continuing to 13000 iterations changes u_tau by less than 0.03 %).
 
 The rough cases are run with all the conditions of the library, with
-the same k conditions as in the channel (run_study.CONDITIONS) and the
-same ks as the one-dimensional cases (Nikuradse law from DeltaU+).
+the same k conditions as in the channel (run_study.CONDITIONS). George
+(2005) gives the roughness function DeltaU+ (log law with kappa = 0.40
+and C = 5.1) but no sand-grain roughness; ks is defined by the fully
+rough law of Nikuradse written with the same constants,
+U+ = ln(y/ks)/kappa + 8.5, that is ks+ = exp(kappa (DeltaU+ + 8.5 - C)).
 RoughLog (roughOmegaWallFunction + nutkRoughWallFunction) is run on a
 grid whose first cell centre lies at y+ ~ 30 (based on the measured
 u_tau), with the standard wall functions on the smooth part of the
 plate.
+
+Two runs need special settings:
+- Wilcox on case6 becomes unstable with a maximum Courant number of 5;
+  it is run with 2, starting from the converged Knopp solution
+  (mapFields), which must therefore be computed first;
+- RoughLog on case4 and case6: on the coarse grids the residuals level
+  off above the thresholds, so the run length is fixed (u_tau is then
+  unchanged to four digits over the last 1000 iterations).
 
 Usage (OpenFOAM environment loaded, libroughWallFunctions.so reachable):
     nice -10 python3 run_george2d.py --work cases2d --jobs 4
@@ -37,8 +51,18 @@ from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sensitivity"))
-from run_george import CASES, NU, ks_of  # noqa: E402
 from run_study import CONDITIONS, run_case  # noqa: E402
+
+NU = 1.65576e-5  # air, George (2005), Table 4.1
+KAPPA, C_SMOOTH, B_ROUGH = 0.40, 5.1, 8.5
+
+# case: (delta [m], u_tau [m/s], DeltaU+), George (2005), Table 4.1
+CASES = {
+    "case0": (39.00e-3, 0.966, 0.0),  # smooth wall
+    "case2": (51.20e-3, 1.144, 4.6),  # h_e = 0.38 mm, staggered
+    "case4": (58.70e-3, 1.295, 8.1),  # h_e = 0.76 mm, staggered
+    "case6": (70.41e-3, 1.420, 10.7),  # h_e = 1.52 mm, staggered
+}
 
 X_IN, X_ROUGH, X_OUT = -0.1, 0.46, 3.3  # m
 HEIGHT = 0.5  # m
@@ -53,6 +77,9 @@ RUNS = {"case0": ("OF-smooth",), "case2": ROUGH, "case4": ROUGH,
         "case6": ROUGH}
 SMOOTH = CONDITIONS["OF-smooth"]
 ITERATIONS = 30000  # upper bound, stopped on residuals
+END_TIME = {("case4", "RoughLog"): 19000, ("case6", "RoughLog"): 15000}
+MAX_CO = {("case6", "Wilcox"): 2}
+START_FROM = {("case6", "Wilcox"): "Knopp"}
 
 HEADER = """FoamFile
 {{
@@ -62,6 +89,12 @@ HEADER = """FoamFile
     object      {obj};
 }}
 """
+
+
+def ks_of(case):
+    """Equivalent sand-grain roughness [m] from DeltaU+ (Nikuradse)."""
+    _, utau, du = CASES[case]
+    return math.exp(KAPPA * (du + B_ROUGH - C_SMOOTH)) * NU / utau
 
 
 def write(path, cls, obj, body):
@@ -157,7 +190,7 @@ def make_case(work, case, name):
 startFrom       latestTime;
 startTime       0;
 stopAt          endTime;
-endTime         {ITERATIONS};
+endTime         {END_TIME.get((case, name), ITERATIONS)};
 deltaT          1;
 writeControl    timeStep;
 writeInterval   1000;
@@ -274,7 +307,8 @@ relaxationFactors
 {
     equations { "U.*" 0.9; "k.*" 0.7; "omega.*" 0.7; }
 }
-""")
+""".replace("maxCo           5;",
+            f"maxCo           {MAX_CO.get((case, name), 5)};"))
     write(os.path.join(path, "constant", "transportProperties"),
           "dictionary", "transportProperties",
           f"transportModel  Newtonian;\nnu              {NU};\n")
@@ -314,8 +348,14 @@ relaxationFactors
              **common}))
     with open(os.path.join(path, "Allrun"), "w") as f:
         f.write("#!/bin/sh\ncd \"${0%/*}\" || exit 1\n"
-                "blockMesh > log.blockMesh 2>&1\n"
-                "pimpleFoam > log 2>&1\n")
+                "blockMesh > log.blockMesh 2>&1\n")
+        if (case, name) in START_FROM:
+            # same mesh: map the converged solution of another condition,
+            # keeping the boundary conditions of this case
+            f.write(f"mapFields ../{START_FROM[(case, name)]} -consistent"
+                    " -sourceTime latestTime > log.mapFields 2>&1\n"
+                    "rm -f 0/wallShearStress 0/yPlus\n")
+        f.write("pimpleFoam > log 2>&1\n")
     os.chmod(os.path.join(path, "Allrun"), 0o755)
     return path
 
@@ -331,10 +371,14 @@ def main():
     if args.only:
         paths = [p for p in paths
                  if os.path.relpath(p, args.work) in args.only]
+    # runs that start from another solution go in a second pass
+    late = {os.path.join(args.work, c, n) for c, n in START_FROM}
     with Pool(args.jobs) as pool:
-        for path, status in pool.imap_unordered(run_case, paths):
-            print(f"{status:6s} {os.path.relpath(path, args.work)}",
-                  flush=True)
+        for batch in ([p for p in paths if p not in late],
+                      [p for p in paths if p in late]):
+            for path, status in pool.imap_unordered(run_case, batch):
+                print(f"{status:6s} {os.path.relpath(path, args.work)}",
+                      flush=True)
 
 
 if __name__ == "__main__":

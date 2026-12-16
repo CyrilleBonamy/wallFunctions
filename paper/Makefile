@@ -40,7 +40,7 @@ RESULTS = figures/roughnessFunction.pdf figures/gridSensitivity.pdf \
 figures-results:
 	cd figures && python3 plot_channel.py
 	cd studies/sensitivity && python3 plot_study.py
-	cd studies/george && python3 plot_george.py && python3 plot_george2d.py
+	cd studies/george && python3 plot_george2d.py
 
 $(RESULTS):
 	@echo "$@ is missing: run the simulations, then make figures-results"

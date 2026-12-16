@@ -1,23 +1,31 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Sensitivity study of the rough-wall conditions in the rough open channel
 of Fuhrman et al. (2010), compared with the standard OpenFOAM wall
 functions.
 
-Four series of cases are generated from tutorials/roughChannel/Knopp:
+Section 5.2 of the paper (post-processing: plot_study.py). Four series
+of cases are generated from tutorials/roughChannel/Knopp:
 - grid: ks = 9.9 mm (ks+ ~ 200) and a first-cell distance y1+ from 0.3
   to 40 (estimated with u* = 0.021 m/s);
 - ks: y1+ ~ 1 and ks from 0.2 to 9.9 mm (hydraulically smooth to fully
-  rough regimes).
+  rough regimes);
+- f3: the reference case (ks = 9.9 mm, y1+ ~ 1) with the F3 term of
+  Hellsten (1998) in the k-omega SST model;
+- kbc: k conditions, see below.
 
-Each series is run with the four low-Reynolds-number conditions of the
-library, the high-Reynolds-number roughOmegaWallFunction (with
-nutkRoughWallFunction, Cs = 0.33) and standard OpenFOAM settings:
-omegaWallFunction with nutkWallFunction (smooth) or nutkRoughWallFunction
-(Cs = 0.5, the usual value, and Cs = 0.33). In the ks series the
-wall-function treatments are run at y1+ ~ 30, the others at y1+ ~ 1.
-A third series (f3) repeats the reference case (ks = 9.9 mm, y1+ ~ 1)
-with the F3 term of Hellsten (1998) in the k-omega SST model.
-A fourth series (kbc) combines each low-Reynolds-number omega condition
+The grid and ks series are run with the low-Reynolds-number conditions
+of the library (Wilcox, Fuhrman, Knopp, Lee and Aupoix with the
+Nikuradse and Colebrook correlations), the high-Reynolds-number
+roughOmegaWallFunction (with nutkRoughWallFunction, Cs = 0.33) and
+standard OpenFOAM settings: omegaWallFunction with nutkWallFunction
+(smooth) or nutkRoughWallFunction (Cs = 0.5, the usual value, and
+Cs = 0.33). In the ks series the wall-function treatments are run at
+y1+ ~ 30, the others at y1+ ~ 1.
+The kbc series combines each low-Reynolds-number omega condition
 with four wall conditions on k (zero gradient, k = 0, Knopp, Aupoix), at
 y1+ ~ 1 and ks = 9.9 mm (fully rough) and 1.5 mm (transitional). The
 coefficients of the omega conditions are kept unchanged (Kr = 180 for

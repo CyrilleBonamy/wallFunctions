@@ -26,9 +26,14 @@ git -C .. archive "$ref" \
     paper/figures/plot_channel.py paper/studies \
     | tar -x -C "$dir"
 
-# Copyright headers of the sources and case files
-grep -rlI "Copyright (C) 2026 LEGI" "$dir" | while read -r f; do
-    sed -i 's/Copyright (C) 2026 LEGI/Copyright (C) 2026 The authors/' "$f"
+# Copyright headers of the C++ and Python sources: holders and repository
+grep -rlIE "Copyright \(C\) [0-9-]+ CNRS, UGA, Grenoble INP|SedFoam/wallFunctions" \
+    "$dir" | while read -r f; do
+    sed -i -E \
+        -e 's/(Copyright \(C\) [0-9-]+) CNRS, UGA, Grenoble INP/\1 The authors/' \
+        -e '/^# \(https:\/\/github\.com\/SedFoam\/wallFunctions\)\.$/d' \
+        -e 's/^# This file is part of roughWallFunctions$/# This file is part of roughWallFunctions./' \
+        "$f"
 done
 
 # README: badges and clone URL point to the repository

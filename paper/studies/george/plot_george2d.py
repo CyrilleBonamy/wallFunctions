@@ -1,15 +1,21 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Post-processing of the two-dimensional boundary layers (run_george2d.py).
 
-    python3 plot_george2d.py [--work cases2d] [--work1d cases]
+    python3 plot_george2d.py [--work cases2d]
 
 Extracts the profiles at the measurement station x = 2.90 m, prints the
 friction velocity, the boundary-layer thickness delta_99.5, the momentum
 thickness theta, the roughness function, the r.m.s. difference with the
 measured u+ and the mean k+ over the inner region, and writes
-../../figures/georgeProfiles.pdf. The roughness function of the
-one-dimensional channels of run_george.py (each referred to its own
-smooth intercept) is printed for comparison when they are available.
+../../figures/georgeProfiles.pdf.
+
+The measured profiles are local (x/D = 0.5, z/d = 0); the wall distance
+of the measurements is counted from the displaced origin eps (George
+2005, Table 4.1), that of the simulations from the virtual wall.
 """
 
 import argparse
@@ -22,16 +28,33 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from fluidfoam import readof as rdf  # noqa: E402
 
-from plot_george import (DATA, ELEMENT, FIGURES, STYLE, TITLES,  # noqa: E402
-                         intercept, last_time, read_case)
-from run_george import CASES, NU, ks_of  # noqa: E402
-from run_george2d import RUNS  # noqa: E402
+from run_george2d import CASES, KAPPA, NU, RUNS, ks_of  # noqa: E402
 
 # numpy >= 2.0 renamed trapz to trapezoid
 trapezoid = getattr(np, "trapezoid", None) or np.trapz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+FIGURES = os.path.join(HERE, "..", "..", "figures")
 X_MEAS = 2.90
+
+# element height h_e [m] and eps+ (George 2005, Table 4.1)
+ELEMENT = {"case0": (0.0, 0.0), "case2": (0.38e-3, 9.0),
+           "case4": (0.76e-3, 19.0), "case6": (1.52e-3, 44.0)}
+TITLES = {"case0": "smooth wall", "case2": r"G1, $h_e = 0.38$ mm",
+          "case4": r"G2, $h_e = 0.76$ mm", "case6": r"G3, $h_e = 1.52$ mm"}
+
+STYLE = {
+    "OF-smooth": dict(color="#555555", ls="solid"),
+    "Wilcox": dict(color="#0072B2", ls="solid"),
+    "Fuhrman": dict(color="#D55E00", ls="dashed"),
+    "Knopp": dict(color="#009E73", ls="dashdot"),
+    "Lee": dict(color="#CC79A7", ls="dotted", lw=2.5),
+    "Aupoix": dict(color="#000000", ls="solid", lw=1.2),
+    "Aupoix-Cole": dict(color="#56B4E9", ls=(0, (3, 1, 1, 1, 1, 1))),
+    "RoughLog": dict(color="#E69F00", ls=(0, (5, 1, 1, 1)), marker="o",
+                     ms=2.5),
+}
 
 # Drawn at the printed width (text width of the OpenFOAM Journal class,
 # 455 pt = 6.3 in): no text below 80 % of the 10 pt body text once included
@@ -41,6 +64,18 @@ plt.rcParams.update({"font.size": 9.5, "axes.titlesize": "medium",
                      "axes.spines.top": False,
                      "axes.spines.right": False, "lines.linewidth": 1.4,
                      "savefig.bbox": "tight"})
+
+
+def last_time(path):
+    times = [d for d in os.listdir(path)
+             if d.replace(".", "", 1).isdigit() and d != "0"]
+    return max(times, key=float)
+
+
+def intercept(yplus, uplus, lo, hi):
+    """Mean of u+ - ln(y+)/kappa over lo <= y+ <= hi."""
+    sel = (yplus >= lo) & (yplus <= hi)
+    return np.mean(uplus[sel] - np.log(yplus[sel]) / KAPPA)
 
 
 def profile_2d(path):
@@ -72,29 +107,9 @@ def momentum_thickness(y, u, ue, delta):
     return float(trapezoid(uu / ue * (1 - uu / ue), y[sel]))
 
 
-def roughness_function_1d(work1d, case, name, lo, hi, cache={}):
-    """DeltaU+ of the one-dimensional channel, referred to the smooth
-    intercept of the one-dimensional smooth case; nan if not run."""
-    def a_of(c, n):
-        path = os.path.join(work1d, c, n)
-        log = os.path.join(path, "log")
-        if not os.path.isfile(log) or "\nEnd" not in open(log).read():
-            return np.nan
-        z, ux, _, us = read_case(path)
-        if c == "case0":
-            lo0, hi0 = 50 * NU / CASES[c][1], 0.2 * CASES[c][0]
-        else:
-            lo0, hi0 = lo, hi
-        return intercept(z * us / NU, ux / us, lo0 * us / NU, hi0 * us / NU)
-    if "smooth" not in cache:
-        cache["smooth"] = a_of("case0", "OF-smooth")
-    return cache["smooth"] - a_of(case, name)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", default=os.path.join(HERE, "cases2d"))
-    parser.add_argument("--work1d", default=os.path.join(HERE, "cases"))
     args = parser.parse_args()
 
     order = ("case0", "case2", "case4", "case6")
@@ -103,7 +118,8 @@ def main():
     print(f"{'case':6s} {'run':12s} {'ks+':>5s} {'y1+':>5s} {'u_tau':>6s}"
           f" {'err':>6s} {'delta':>6s} {'d_exp':>6s} {'theta':>6s}"
           f" {'th_exp':>6s} {'th_err':>6s} {'dU+':>5s} {'dU+exp':>6s}"
-          f" {'rms_u':>5s} {'k+':>5s} {'k+exp':>6s} {'dU+1D':>6s}")
+          f" {'diff':>6s}"
+          f" {'rms_u':>5s} {'k+':>5s} {'k+exp':>6s}")
     for col, case in enumerate(order):
         d_exp, ut_exp, du_exp = CASES[case]
         kel, eps_plus = ELEMENT[case]
@@ -141,14 +157,13 @@ def main():
             kp = np.mean(k[sel] / us**2)
             th = momentum_thickness(y, ux, ue, delta)
             ksp = ks_of(case) * us / NU if du_exp > 0 else 0.0
-            du1 = (roughness_function_1d(args.work1d, case, name, lo, hi)
-                   if case != "case0" else 0.0)
             print(f"{case:6s} {name:12s} {ksp:5.0f} {yp[0]:5.2f} {us:6.3f}"
                   f" {us / ut_exp - 1:+6.1%}"
                   f" {delta * 1e3:6.1f} {d_exp * 1e3:6.1f}"
                   f" {th * 1e3:6.2f} {th_exp * 1e3:6.2f}"
                   f" {th / th_exp - 1:+6.1%} {du:5.2f} {du_exp:6.1f}"
-                  f" {rms_u:5.2f} {kp:5.2f} {k_exp:6.2f} {du1:6.2f}")
+                  f" {du - du_exp:+6.3f}"
+                  f" {rms_u:5.2f} {kp:5.2f} {k_exp:6.2f}")
             label = "OpenFOAM smooth" if name == "OF-smooth" else name
             ax_u.semilogx(yp, up, label=label, **STYLE[name])
             ax_k.semilogx(y / delta, k / us**2, **STYLE[name])

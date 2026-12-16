@@ -1,3 +1,7 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Generate the analytical figures of the paper.
 
@@ -124,18 +128,27 @@ def figure_threshold(ksp):
     # included at 0.55 \textwidth
     fig, ax = plt.subplots(figsize=(0.55 * TEXTWIDTH, 2.9))
     for model in ("Knopp", "Lee"):
-        ax.loglog(ksp, limiter_threshold(ksp, model), label=model,
-                  **STYLE[model])
+        ax.loglog(ksp, limiter_threshold(ksp, model),
+                  label=f"$y_c^+$, {model}", **STYLE[model])
     ax.loglog(ksp, 0.5433 * np.sqrt(ksp), color="0.5", lw=0.8,
               ls=(0, (1, 2)), label=r"$0.54\sqrt{k_s^+}$")
     for ks_lim in (5.0, 70.0):
         ax.axvline(ks_lim, color="0.85", lw=0.8, zorder=0)
     ax.set_xlabel(r"$k_s^+$")
-    ax.set_ylabel(r"$y_c^+$")
-    ax.text(0.97, 0.06, "rough term active below the curves",
-            transform=ax.transAxes, ha="right", fontsize=9, color="0.3")
+    ax.set_ylabel(r"$y_1^+$")
+    ax.set_ylim(0.05, 60)
+    # regimes, between the vertical lines
+    for x, name in ((2.2, "smooth"), (19.0, "transitional"),
+                    (290.0, "fully rough")):
+        ax.text(x, 45, name, ha="center", va="center", fontsize=8,
+                color="0.45")
+    # what sets omega_w on each side of the curves
+    ax.text(1.15, 9.0, "viscous bound:\n" r"$\omega_w$ independent of $k_s$",
+            ha="left", va="center", fontsize=8, color="0.25")
+    ax.text(16.0, 0.12, "rough term:\n" r"$\omega_w$ depends on $k_s$",
+            ha="center", va="center", fontsize=8, color="0.25")
     ax.grid(which="major", color="0.92", lw=0.6)
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="lower right", fontsize=8.5)
     fig.savefig(os.path.join(HERE, "limiterThreshold.pdf"),
                 metadata={"CreationDate": None})
     plt.close(fig)
