@@ -1,7 +1,14 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2025-2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Rough open-channel tutorials (tutorials/roughChannel), after Fuhrman et al.
 (2010): compare the OpenFOAM results of the rough-wall conditions with the
-measurements. Run ./Allrun in each case directory first.
+measurements. Run ./Allrun in each case directory first, then:
+    python3 plot_tutoRoughChannel.py
+Writes roughChannel_profiles.pdf and roughChannel_convergence.pdf next to
+this script.
 """
 
 import numpy as np

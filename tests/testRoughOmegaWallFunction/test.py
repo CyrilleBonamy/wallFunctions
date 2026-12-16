@@ -1,3 +1,7 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Value of omega in the wall-adjacent cell for roughOmegaWallFunction
 (default binomial blending, n = 2), at the last three output times

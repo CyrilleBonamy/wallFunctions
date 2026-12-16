@@ -1,3 +1,7 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2025-2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Wall values of omega and k for knoppOmegaWallFunction and
 knoppkWallFunction, fully rough regime.

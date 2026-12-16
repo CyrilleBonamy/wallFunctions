@@ -1,3 +1,7 @@
+# This file is part of roughWallFunctions
+# (https://github.com/SedFoam/wallFunctions).
+# Copyright (C) 2025-2026 CNRS, UGA, Grenoble INP
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Wall value of omega for fuhrmanOmegaWallFunction in the blending range
 (ks+ between 5 and 15, where the exponential term matters).
