@@ -200,7 +200,7 @@ the specific dissipation rate is singular at a smooth wall but takes a
 finite value at a rough wall, and this wall value controls the shift of
 the logarithmic profile. This observation, which goes back to
 Saffman~\cite{Saffman1970} and was developed by Wilcox
-\cite{Wilcox1988,Wilcox1993,Wilcox2006}, led to a family of rough-wall
+\cite{Wilcox1988,Wilcox2006}, led to a family of rough-wall
 conditions in which $\omega_w$ is a decreasing function of $\kplus$
 \cite{Wilcox2006,Fuhrman2010,Knopp2009,Lee2018}. With the SST model, the
 eddy-viscosity limiter must be modified for these conditions to act
@@ -378,7 +378,7 @@ Table~\ref{tab:models} summarises the eight conditions.
     \toprule
     OpenFOAM type & Field & Reference & Parameters (default) & $y_1$-dep. \\
     \midrule
-    \code{wilcoxOmegaWallFunction}  & $\omega$ & Wilcox~\cite{Wilcox1998} & \code{kn} & no \\
+    \code{wilcoxOmegaWallFunction}  & $\omega$ & Wilcox~\cite{Wilcox1988} & \code{kn} & no \\
     \code{fuhrmanOmegaWallFunction} & $\omega$ & Fuhrman et~al.~\cite{Fuhrman2010} & \code{kn}, \code{kr1} (200), \code{kr2} (100) & no \\
     \code{knoppOmegaWallFunction}   & $\omega$ & Knopp et~al.~\cite{Knopp2009} & \code{kn}, \code{beta1} (0.075) & yes \\
     \code{leeOmegaWallFunction}     & $\omega$ & Lee~\cite{Lee2018} & \code{kn}, \code{beta1} (0.075) & yes \\
@@ -403,8 +403,8 @@ Eqn.~\ref{eq:wilcox-generic} with the two-branch function
   \label{eq:sr-wilcox}
 \end{equation}
 This is the classical rough-wall function of Wilcox
-\cite{Wilcox1988,Wilcox1998}, as given for instance by Knopp et~al.~\cite[Eqn.~7]{Knopp2009},
-who note that it was modified in Wilcox~\cite{Wilcox2006}. It was formulated
+\cite{Wilcox1988}, as given for instance by Knopp et~al.~\cite[Eqn.~7]{Knopp2009},
+who note that it was modified in the third edition of Wilcox's book~\cite{Wilcox2006}. It was formulated
 with $k_w = 0$ for the $k$--$\omega$ model without stress limiter; with
 the SST model this combination requires the $F_3$ term
 (Section~\ref{sec:sensitivity}). In the comparisons of
@@ -1231,7 +1231,7 @@ with the $F_3$ term, which switches it off close to the wall, the error
 falls to $-2.9\,\%$ for the Wilcox condition and to $+2.0\,\%$ for the
 Fuhrman condition with $K_r = 80$. These two conditions were derived with
 $k_w = 0$ for $k$--$\omega$ models without this limiter
-\cite{Wilcox1998,Fuhrman2010}, and their calibration is recovered once
+\cite{Wilcox1988,Fuhrman2010}, and their calibration is recovered once
 it is switched off; with $K_r = 80$ and $F_3$, $\Delta U^+$ also matches
 the Colebrook value at $\kplus \approx 23$. The Knopp, Lee and Aupoix
 $\omega$ conditions, designed with $k_w > 0$, remain $13$ to $22\,\%$
