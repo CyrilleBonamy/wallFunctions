@@ -90,7 +90,7 @@ inline word readAupoixCorrelation(const dictionary& dict)
 //- Abort unless the patch is a wall
 inline void checkWallPatch(const fvPatch& p)
 {
-    if (!isA<wallFvPatch>(p))
+    if (not isA<wallFvPatch>(p))
     {
         FatalErrorInFunction
             << "Invalid wall function specification" << nl
