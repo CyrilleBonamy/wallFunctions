@@ -482,8 +482,8 @@ $\omega = \utau/(\sqrt{\beta^*}\kappa(y + \dzero))$. Equations~\ref{eq:d0}
 and \ref{eq:k-knopp} are Eqns.~15--16 and 14 of Knopp et~al.~\cite{Knopp2009}. The
 second term of Eqn.~\ref{eq:omega-knopp} differs from their Eqn.~17,
 in which the rough value is bounded by the smooth-wall value of
-Menter~\cite{Menter1994}, $60\nu/(\beta_1 y_{(1)}^2)$, with $y_{(1)}$ the
-distance of the first grid point to the wall. The present implementation
+Menter~\cite{Menter1994}, $60\nu/(\beta_1 y_1^2)$ (written with the
+distance of the first grid point, the first cell centre here). The present implementation
 follows Lee~\cite{Lee2018}, who found that a bound ten times smaller,
 written with $\beta^*$ in his paper and with $\beta_1$ here
 (Section~\ref{sec:lee}), gives better results for $y_1^+ = O(1)$
@@ -762,7 +762,7 @@ The limiter therefore has three consequences.
     viscous sublayer does not exist in the fully rough regime, so the
     limiter has no physical basis there. It acts only as a numerical bound.
 \end{enumerate}
-The original bound of Knopp et~al.~\cite{Knopp2009}, $60\nu/(\beta_1 y_{(1)}^2)$, is
+The original bound of Knopp et~al.~\cite{Knopp2009}, $60\nu/(\beta_1 y_1^2)$, is
 ten times larger than Eqn.~\ref{eq:omega-vis} for the same distance, so
 that it becomes active only for $y_1^+$ about $\sqrt{10} \approx 3.2$
 times larger than $y_c^+$. Lee~\cite{Lee2018} chose the smaller bound
