@@ -507,8 +507,8 @@ rough velocity profile $u/\utau = \kappa^{-1}\ln[(y+\dzero)/\dzero]$.
 Lee discretises the wall shear stress between the wall and the first
 cell centre, $\utau^2 = \nu_t\, u(y_1)/y_1$, which yields the effective
 eddy viscosity $\nu_t = \kappa\utau y_1/\ln[(y_1+\dzero)/\dzero]$. With
-the fully rough value $k = \utau^2/\sqrt{\beta^*}$ of
-Eqn.~\ref{eq:k-knopp} and $\omega = k/\nu_t$, the wall value
+the fully rough wall value $k_w = \utau^2/\sqrt{\beta^*}$ of
+Eqn.~\ref{eq:k-knopp} and $\omega_w = k_w/\nu_t$, the wall value
 of $\omega$ is \cite[Eqns.~14--15]{Lee2018}
 \begin{equation}
   \omega_w = \min\left(
@@ -529,12 +529,11 @@ small. Lee~\cite{Lee2018} reports that this treatment reduces the grid
 sensitivity of the velocity shift in the transitionally rough regime to
 31\,\% of that of the Knopp condition.
 
-In the published paper, the limited form (Eqn.~15 of Lee~\cite{Lee2018}) is
-printed with $\dzero$ instead of $y_1$ in the denominator of the rough
-term, whereas the unlimited form (Eqn.~14) has $y_1$. Only the latter
-reduces to the Knopp value for $y_1 \ll \dzero$, as stated in the text, so
-the former is a misprint; the library implements Eqn.~\ref{eq:omega-lee}.
-Lee~\cite{Lee2018} writes the viscous bound with
+The rough term of Eqn.~\ref{eq:omega-lee}, with $y_1$ in the
+denominator, is that of the unlimited form (Eqn.~14 of
+Lee~\cite{Lee2018}); it is the form that reduces to the Knopp value for
+$y_1 \ll \dzero$, as stated by Lee, and the library uses it in the
+limited form as well. Lee~\cite{Lee2018} writes the viscous bound with
 $\beta^*$; we use $\beta_1$, the coefficient of the smooth-wall solution
 $6\nu/(\beta_1 y^2)$ \cite{Wilcox1988}, as in OpenFOAM's
 \code{omegaWallFunction}.
@@ -1658,7 +1657,7 @@ Wilcox condition, used with a zero-gradient $k$ condition, overestimates
 the friction velocity by $21\,\%$, which
 corresponds to an effective roughness about 2.4 times too large. The
 Fuhrman condition with the coefficient $K_r = 180$ of
-Fuhrman et~al.~\cite{Fuhrman2010} reduces this error to $2.4\,\%$. The Lee condition (with the misprint of Eqn.~15 of Lee~\cite{Lee2018} corrected) gives the closest
+Fuhrman et~al.~\cite{Fuhrman2010} reduces this error to $2.4\,\%$. The Lee condition gives the closest
 velocity profile on the fine grid used here. The Knopp and Lee conditions
 keep the error within about $5\,\%$ up to $y_1^+ \approx 5$; beyond the
 viscous threshold ($y_c^+ \approx 8$ for Knopp, $10$ for Lee) they
