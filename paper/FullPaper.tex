@@ -96,15 +96,24 @@ Rough-Wall Boundary Conditions for $k$--$\omega$ Turbulence Models}
 \author[C. Bonamy]{Cyrille Bonamy$^{1,*}$}
 \address{$^1$Univ. Grenoble Alpes, CNRS, Grenoble INP, LEGI UMR 5519,
 38000 Grenoble, France}
-\email{\todo{e-mail of the corresponding author}}
-\author[J. Chauchat]{Julien Chauchat$^1$}
-\author[M. Renaud]{Matthias Renaud$^1$}
-\author[O. Bertrand]{Olivier Bertrand$^1$}
-\author[A. Mathieu]{Antoine Mathieu$^1$}
-\author[E. Puig Montell\`a]{Eduard Puig Montell\`a$^1$}
+\address{$^2$Univ. Grenoble Alpes, INRAE, CNRS, Grenoble INP, IRD, IGE,
+38000 Grenoble, France}
+\address{$^3$Artelia, 4 rue Germaine Veyret-Verner, 38130 \'Echirolles, France}
+\address{$^4$CNRM, Universit\'e de Toulouse, M\'et\'eo-France, CNRS,
+Toulouse, France}
+\address{$^5$Centro Oceanogr\'afico de Canarias, Instituto Espa\~nol de
+Oceanograf\'ia (IEO-CSIC), Santa Cruz de Tenerife, Spain}
+\address{$^6$EDF R\&D, Laboratoire National d'Hydraulique et
+Environnement (LNHE), 6 quai Watier, 78400 Chatou, France}
+\email{cyrille.bonamy@cnrs.fr}
+\author[J. Chauchat]{Julien Chauchat$^2$}
+\author[M. Renaud]{Matthias Renaud$^3$}
+\author[O. Bertrand]{Olivier Bertrand$^3$}
+\author[A. Mathieu]{Antoine Mathieu$^6$}
+\author[E. Puig Montell\`a]{Eduard Puig Montell\`a$^5$}
 \author[R. Chassagne]{R\'emi Chassagne$^1$}
 \author[M. Kaczmarek]{Maxime Kaczmarek$^1$}
-\author[T. Nagel]{Tim Nagel$^1$}
+\author[T. Nagel]{Tim Nagel$^4$}
 \fi
 %    Running head of the even pages: the list of nine authors is too long
 \ifdefined\review\else
@@ -144,9 +153,10 @@ In rough-wall boundary layers in air ($\kplus \approx 24$--$281$), the
 Knopp, Lee and Aupoix--Colebrook conditions reproduce the measured
 roughness function within $0.6$ at $\kplus \approx 281$, whereas the
 Knopp condition underestimates it by $1.8$ in the transitional regime.
-For OpenFOAM users, the library adds roughness to the $k$ and $\omega$
-equations, which the standard wall functions do not, through drop-in
-boundary conditions for the ESI releases v2412 to v2606. It is
+For OpenFOAM users, the library introduces roughness into the wall
+boundary conditions for $k$ and $\omega$, which OpenFOAM's standard
+wall functions treat as smooth, as drop-in boundary conditions for the
+ESI releases v2412--v2606. It is
 distributed with test cases, tutorials and the scripts that reproduce
 every result, and the paper ends with recommendations on the choice of
 condition and grid.
@@ -177,7 +187,7 @@ the effect of roughness on the mean flow has been described by a single
 length scale, the equivalent sand-grain roughness $k_s$
 \cite{Schlichting1936}, and by the
 associated roughness Reynolds number $\kplus = k_s \utau / \nu$, where
-$\utau$ is the friction velocity and $\nu$ the kinematic viscosity
+$\utau$ is the friction velocity and $\nu$ the kinematic viscosity of the fluid
 \cite{Raupach1991,Jimenez2004,Flack2010}. Three regimes are usually
 distinguished: hydraulically smooth ($\kplus \lesssim 5$), transitional
 ($5 \lesssim \kplus \lesssim 70$) and fully rough ($\kplus \gtrsim 70$).
@@ -195,11 +205,11 @@ conditions in which $\omega_w$ is a decreasing function of $\kplus$
 \cite{Wilcox2006,Fuhrman2010,Knopp2009,Lee2018}. With the SST model, the
 eddy-viscosity limiter must be modified for these conditions to act
 \cite{Hellsten1998}; Aupoix~\cite{Aupoix2015} reviews the corrections proposed
-for this model and calibrates new wall values of $k$ and $\omega$.
-Knopp et~al.~\cite{Knopp2009} prescribe a non-zero wall value of $k$, which lets the
+for this model and calibrates the new wall values $k_w$ and $\omega_w$.
+Knopp et~al.~\cite{Knopp2009} prescribe a non-zero $k_w$, which lets the
 turbulent viscosity remain finite at the wall, while
 Fuhrman et~al.~\cite{Fuhrman2010} advocate a zero-gradient condition on $k$.
-Lee~\cite{Lee2018} account for the grid resolution by averaging the rough
+Lee~\cite{Lee2018} accounts for the grid resolution by averaging the rough
 solution for $\omega$ over the first cell.
 
 \OF\footnote{OPENFOAM\textsuperscript{\textregistered} is a
@@ -211,11 +221,18 @@ $\omega$ and a roughness correction for the turbulent viscosity
 shift of the logarithmic law. In the source code of OpenFOAM v2606
 (ESI), no boundary condition for $\omega$ or $k$ depends on
 $k_s$, so that roughness reaches the turbulence model only through the
-wall value of $\nu_t$. Conditions of the Wilcox or Knopp type are needed,
-for example, in sediment-transport models such as SedFoam
-\cite{Chauchat2017}, where the fixed bed acts as a rough wall%
+wall value of $\nu_t$. The only exception is atmospheric
+boundary-layer modelling: \code{atmOmegaWallFunction} and
+\code{atmNutkWallFunction} \cite{Parente2011} use a prescribed roughness
+length $z_0$ in the logarithmic law, $u/\utau = \kappa^{-1}\ln[(y +
+z_0)/z_0]$. They describe the fully rough regime only, as $z_0$ does not
+depend on $\kplus$, and they are meant for wall functions, not for
+models integrated down to the wall. Conditions of the Wilcox or Knopp type are needed,
+for example, in morphodynamic models such as sedExnerFoam
+\cite{Renaud2026}, where the bed acts as a rough wall of the
+computational domain%
 \ifdefined\review.\else{} and whose
-tutorials rely on the \code{wilcoxOmegaWallFunction} condition of the
+tutorials rely on the rough-wall conditions of the
 present library.\fi
 
 This paper presents the \code{roughWallFunctions} library%
@@ -267,7 +284,9 @@ for the measurements.
     subscript $1$ denotes the centre of the first cell ($y_1$) and the
     subscript $w$ a wall value ($k_w$, $\omega_w$, $\nu_{t,w}$).
   \item $h$ is the depth of a channel, which is also the height of the
-    computational domain, and $\delta$ the thickness of a boundary layer.
+    computational domain, and $\delta$ the thickness of a boundary
+    layer, defined as the wall distance where $U = 0.995\,U_e$
+    ($\delta_{99.5}$, Section~\ref{sec:george}).
   \item $U$ is the mean streamwise velocity, $U_b = h^{-1}\int_0^h U\,dy$
     the bulk velocity and $U_e$ the free-stream velocity of a boundary
     layer. $k = \tfrac12(\overline{u'^2} + \overline{v'^2} +
@@ -595,7 +614,15 @@ $k$-based friction velocity $u_k = C_\mu^{1/4}\sqrt{k_1}$, as in the wall
 functions of OpenFOAM. The viscous contribution $6\nu/(\beta_1 y_1^2)$
 and the blending options of \code{omegaWallFunction} are kept unchanged
 (binomial blending with $n = 2$ by default), so the condition reduces to
-\code{omegaWallFunction} for $k_s \to 0$. Equation~\ref{eq:omega-roughlog}
+\code{omegaWallFunction} for $k_s \to 0$.
+Equation~\ref{eq:omega-roughlog} has the form used by
+\code{atmOmegaWallFunction} of OpenFOAM for atmospheric boundary layers
+\cite{Parente2011}, with the prescribed roughness length $z_0$ replaced
+by $\dzero(\kplus)$. This replacement gives the transitional regime and
+the return to the smooth wall, which a constant $z_0$ cannot give, and
+\code{atmOmegaWallFunction} has no viscous contribution. In the fully
+rough regime, the two conditions coincide for $z_0 = 0.03\,k_s$.
+Equation~\ref{eq:omega-roughlog}
 is the value of Eqn.~\ref{eq:omega-lee} taken at the cell centre rather
 than averaged over the cell, with the log-layer $\omega$ of the
 $k$--$\omega$ model, $\utau/(\sqrt{\beta^*}\kappa y)$, written in terms of
