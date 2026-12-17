@@ -5,7 +5,8 @@ Article describing the rough-wall boundary conditions of the
 `roughWallFunctions` library for incompressible flows: formulations,
 OpenFOAM implementation, rough open-channel case of Fuhrman et al. (2010),
 sensitivity to the grid, the roughness height and the wall condition on k,
-and verification of the implementation (appendix).
+rough-wall boundary layers of George (2005), and verification of the
+implementation (appendix).
 
 Contents
 --------
@@ -75,8 +76,5 @@ LaTeX distribution with `natbib`, `hyperref`, `listings`, `booktabs`.
 Status
 ------
 
-The text still contains red `[TODO: ...]` notes for the authors. They
-cannot be filled automatically:
-
-- DOI (e.g. Zenodo) of the release of the library used in the paper;
-- author contributions (CRediT taxonomy).
+The Zenodo DOI of the release used in the paper will be added after the
+review, so that the release includes the changes made during the review.

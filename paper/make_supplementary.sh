@@ -50,7 +50,7 @@ awk '/^Developers$/ {skip = 1; next}
 mv "$tmp/README.md" "$dir/README.md"
 
 # Fail if anything identifying is left
-pattern='bonamy|chauchat|renaud|mathieu|puig|chassagne|kaczmarek|nagel|grenoble|gricad|sedfoam/wallFunctions|legi\.cnrs'
+pattern='bonamy|chauchat|renaud|mathieu|puig|chassagne|gilletta|kaczmarek|nagel|artelia|grenoble|gricad|sedfoam/wallFunctions|legi\.cnrs'
 if grep -rnIiE "$pattern" "$dir" || grep -rnIwE "LEGI|Bertrand Olivier|Olivier Bertrand" "$dir"; then
     echo "Identifying information left in the archive (see above)" >&2
     exit 1

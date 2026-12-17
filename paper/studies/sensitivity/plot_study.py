@@ -50,17 +50,18 @@ STYLE = {
     "OF-rough-Cs0.33": dict(color="#56B4E9", ls=(0, (1, 1)), marker="d"),
     "OF-smooth": dict(color="0.45", ls=(0, (1, 1)), marker="x"),
 }
+# letters of the configuration table of the paper (Section 5.2)
 LABEL = {
-    "Wilcox": "Wilcox",
-    "Fuhrman": r"Fuhrman ($K_r=180$)",
-    "Knopp": "Knopp",
-    "Lee": "Lee",
-    "Aupoix": "Aupoix (Nikuradse)",
-    "Aupoix-Cole": "Aupoix (Colebrook)",
-    "RoughLog": r"roughOmega + nutkRough ($C_s=0.33$)",
-    "OF-rough": r"OpenFOAM nutkRough ($C_s=0.5$)",
-    "OF-rough-Cs0.33": r"OpenFOAM nutkRough ($C_s=0.33$)",
-    "OF-smooth": "OpenFOAM smooth",
+    "Wilcox": "A: Wilcox",
+    "Fuhrman": r"B: Fuhrman ($K_r=180$)",
+    "Knopp": "C: Knopp",
+    "Lee": "D: Lee",
+    "Aupoix": "E: Aupoix (Nikuradse)",
+    "Aupoix-Cole": "F: Aupoix (Colebrook)",
+    "RoughLog": r"G: roughOmega + nutkRough ($C_s=0.33$)",
+    "OF-rough": r"H: OpenFOAM nutkRough ($C_s=0.5$)",
+    "OF-rough-Cs0.33": r"I: OpenFOAM nutkRough ($C_s=0.33$)",
+    "OF-smooth": "J: OpenFOAM smooth",
 }
 
 # Drawn at the printed width (text width of the OpenFOAM Journal class,
@@ -147,7 +148,7 @@ def grid_study(work):
     ax1.set_xlabel(r"$y_1^+$")
     ax1.set_ylabel(r"$u_\tau/u_\tau^{\mathrm{exp}} - 1$ (%)")
     ax2.set_xlabel(r"$y_1^+$")
-    ax2.set_ylabel(r"r.m.s. $\Delta u^+$")
+    ax2.set_ylabel(r"$\delta u^+$")
     for ax in (ax1, ax2):
         ax.grid(which="major", color="0.92", lw=0.6)
     handles, labels = ax1.get_legend_handles_labels()

@@ -82,8 +82,7 @@ the wall values of k and omega) unless stated otherwise.
 Give the same `kn` to the k and omega conditions (and the same
 `correlation` for the Aupoix pair). With the low-Reynolds-number k-omega
 model of Wilcox (2006), use `fuhrmanOmegaWallFunction` with `kr2 60`.
-Compute the bed shear stress (Shields number) from the wall shear stress,
-not from k.
+Compute the bed shear stress from the wall shear stress, not from k.
 
 Tests and tutorials
 -------------------
@@ -127,9 +126,11 @@ Developers
   * Cyrille Bonamy
   * Julien Chauchat
   * Matthias Renaud
+  * Olivier Bertrand
   * Antoine Mathieu
   * Eduard Puig Montella
   * Remi Chassagne
+  * Alban Gilletta de Saint Joseph
   * Maxime Kaczmarek
   * Tim Nagel
 
