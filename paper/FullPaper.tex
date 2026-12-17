@@ -691,7 +691,7 @@ on $k$.
 
 \subsection{Comparison in wall units}
 
-In wall units (Eqn.~\ref{eq:wallunits}), Eqns.~\ref{eq:sr-wilcox}--\ref{eq:omega-lee} depend only on $\kplus$
+In wall units (Eqn.~\ref{eq:wallunits}), Eqns.~\ref{eq:sr-wilcox}--\ref{eq:aupoix-cole} depend only on $\kplus$
 and, for the Knopp and Lee conditions, on $y_1^+$.
 Figure~\ref{fig:omegawall} compares the $\omega$ conditions for
 $y_1^+ = 1$ and $y_1^+ = 30$. The Wilcox and Fuhrman functions differ
@@ -1107,9 +1107,10 @@ The Aupoix condition (Nikuradse) overestimates the friction velocity by
 $4.4\,\%$, with a velocity profile within $0.85$ in $u^+$. At
 $\kplus = 226$ its wall value of $\omega$ is $157\,\utau/k_s$ (it reaches
 $190\,\utau/k_s$ only for $\kplus \to \infty$), below that of the
-Fuhrman condition ($180\,\utau/k_s$), and it also imposes a finite wall
-value $k_w \approx 2.5\,\utau^2$. Both raise $\nu_{t,w}$ and the
-friction.
+Fuhrman condition ($180\,\utau/k_s$). This more than compensates its
+smaller $k_w \approx 2.5\,\utau^2$ (against $2.8\,\utau^2$ with the
+zero-gradient condition), so that $\nu_{t,w}$ and the friction are
+slightly larger.
 
 All conditions give similar profiles of $k^+$, within about $3\,\%$
 of the measurements away from the wall, with a near-wall plateau
@@ -1138,7 +1139,7 @@ and $k$ follows the zero-gradient condition; this raises the r.m.s.\
 difference in $k^+$ to $0.15$. Further from the wall the $k$ profile
 coincides with those of the fine-grid cases.
 
-\subsection{Sensitivity of the open-channel results to the grid and to the roughness}
+\subsection{Sensitivity of the open-channel results to the grid, the roughness and the wall condition on \texorpdfstring{$k$}{k}}
 \label{sec:sensitivity}
 
 The scripts of \code{paper/studies/sensitivity/} run three series of
@@ -1147,8 +1148,8 @@ varies the first-cell distance, the second the roughness height and the
 third the wall condition on $k$. The grids are geometrically graded
 (ratio at most 1.05 between adjacent cells) and set to a target $y_1^+$
 based on $\utauexp$. The first two series use the ten configurations of
-Tab.~\ref{tab:configs}: the six integrate-to-the-wall conditions of the
-library (A--F), \code{roughOmegaWallFunction} (G) and the standard
+Tab.~\ref{tab:configs}: the six combinations of integrate-to-the-wall
+conditions (A--F), \code{roughOmegaWallFunction} (G) and the standard
 OpenFOAM treatment, rough (H, I) or smooth (J). All cases run for
 200~s.
 
@@ -1203,11 +1204,12 @@ therefore be used with $y_1^+ \lesssim y_c^+$. The Aupoix conditions
 at $y_1^+ \approx 0.3$ to $-7.1\,\%$ at $y_1^+ \approx 37$ (Nikuradse),
 and from $-1.4\,\%$ to $-15\,\%$ at $y_1^+ \approx 34$ (Colebrook).
 
-The standard OpenFOAM treatment (H, I) behaves in the opposite way. For
-$y_1^+ \lesssim 3$ it ignores the roughness: $\utau$ is underestimated
+The treatments based on \code{nutkRoughWallFunction} (G, H, I) behave
+in the opposite way. For $y_1^+ \lesssim 3$ they ignore the roughness: $\utau$ is underestimated
 by $45\,\%$, as with the smooth configuration J, whatever $C_s$, since
-\code{omegaWallFunction} then imposes its smooth viscous value in the
-first cell. For
+\code{omegaWallFunction}, whose viscous contribution
+\code{roughOmegaWallFunction} keeps, then imposes its smooth viscous
+value in the first cell. For
 $y_1^+ \gtrsim 20$ the error is $+5$ to $+9\,\%$ with $C_s = 0.5$ (H),
 $-6$ to $-2\,\%$ with $C_s = 0.33$ (I), and $-2.4$ to $+0.3\,\%$ with
 \code{roughOmegaWallFunction} (G). Between $y_1^+ \approx 3$ and 20,
@@ -1450,7 +1452,7 @@ $\nu_t/\nu = 10$. The plate is smooth up to $x = 0.46$~m and rough over
 the $2.44$~m fetch that ends at the measurement station, $x = 2.90$~m;
 the domain ends at $x = 3.3$~m and its top, $0.5$~m above the plate, is
 a slip wall. The mesh has $89\,000$ cells, $\Delta x = 5$~mm over the
-plate and a first cell centre at $y_1^+ < 0.7$. The six conditions of
+plate and a first cell centre at $y_1^+ \le 0.75$. The six conditions of
 Tab.~\ref{tab:results} and the Aupoix condition with the Colebrook
 correlation are run on the rough fetch, with the same $k$ conditions and
 coefficients as in Section~\ref{sec:channel}; the smooth wall (smooth
@@ -1539,7 +1541,7 @@ Table~\ref{tab:george-results} and Fig.~\ref{fig:george} confirm the
 channel results and extend them to the transitional regime. The Wilcox
 condition gives a roughness function too large by $1.4$ to $2.8$ and
 overestimates $\utau$ by $8$ to $18\,\%$, as in the open channel. In the
-fully rough case G3, the Knopp, Lee and Aupoix--Colebrook conditions
+roughest case G3 ($\kplus \approx 281$), the Knopp, Lee and Aupoix--Colebrook conditions
 reproduce $\Delta U^+$ within $0.3$, and \code{roughOmegaWallFunction}
 on its coarse grid within $0.7$; the Fuhrman and Aupoix--Nikuradse
 conditions give a too rough wall ($+1.0$ and $+1.1$). At
@@ -1567,8 +1569,8 @@ all the computed $\Delta U^+$ decrease by about $0.4$, which does not
 change the ranking of the conditions.
 
 The turbulent kinetic energy does not discriminate between the
-conditions. Averaged over $3h_e \le y \le 0.2\,\delta$, they all give
-$k^+ \approx 3.15$, whereas the measured value is between $4.1$ and $4.4$
+conditions. Averaged over the inner region, they all give
+$k^+ \approx 3.1$--$3.3$, whereas the measured value is between $4.1$ and $4.4$
 in the rough and in the smooth cases alike. In the logarithmic layer the
 $k$--$\omega$ model gives $k = \tau/\sqrt{\beta^*}$, where $\tau$ is the
 turbulent shear stress, so that $k^+ = \tau^+/\sqrt{\beta^*}$ with
@@ -1601,8 +1603,8 @@ conditions of Wilcox, Fuhrman et al., Knopp et al., Lee and Aupoix,
 and a rough logarithmic wall function. The
 formulations have been written in a common form and compared in wall
 units. Their implementation has been verified against independent
-reference functions. The comparison shows that all models converge to an
-$\omega_w \propto \utau/k_s$ behaviour in the fully rough regime with
+reference functions. The comparison shows that the Wilcox, Fuhrman, Knopp and
+Aupoix conditions converge to an $\omega_w \propto \utau/k_s$ behaviour in the fully rough regime with
 different constants. It also shows that the Knopp and Lee conditions
 include a viscous limiter that restricts them to grids that resolve the
 near-wall region.
@@ -1612,8 +1614,9 @@ In the fully rough regime, the Knopp and Lee conditions (with the Knopp
 $k_w$), the Fuhrman condition ($K_r = 180$, zero-gradient $k$) and the
 Aupoix conditions give the friction velocity of the open channel within
 $5\,\%$ without tuning, and the Knopp, Lee and Aupoix--Colebrook
-conditions reproduce the roughness function of the boundary layers
-within $0.3$. In the transitional boundary layer (G1), the Aupoix--Nikuradse and
+conditions reproduce the roughness function of the roughest boundary
+layer (G3) within $0.3$, the Knopp and Lee conditions also that of G2
+($\kplus \approx 100$) within $0.2$. In the transitional boundary layer (G1), the Aupoix--Nikuradse and
 Fuhrman conditions are the most accurate ($\Delta U^+$ within $0.5$). On
 coarse grids, \code{roughOmegaWallFunction} with
 \code{nutkRoughWallFunction} ($C_s = 0.33$) gives the friction velocity
@@ -1683,7 +1686,7 @@ inactive motions, large eddies that contribute to $\overline{u'^2}$
 and $\overline{w'^2}$ but not to the shear stress
 \cite{Bradshaw1967,Townsend1976}, which a single isotropic $k$ linked to
 the shear by a constant ratio cannot represent. The momentum balance is
-not affected, since only $\nu_t = k/\omega$ enters it, and the wall
+not affected, since only $\nu_t$ enters it, and the wall
 conditions cannot correct this ratio: a larger $k_w$ would change $\nu_t$
 near the wall and therefore $\Delta U^+$. The consequence is practical:
 the bed shear stress should be computed from the
@@ -1919,8 +1922,8 @@ then recomputed with an independent Python implementation (the
 \code{test.py} script of each case) and compared with the values
 written by OpenFOAM using the \code{fluidfoam} package \cite{fluidfoam}.
 A test passes when the relative difference is below $10^{-3}$ at every
-output time. For \code{roughOmegaWallFunction}, the test uses a grid of
-16 cells with $y_1^+ \approx 29$ and compares, at the last three output
+output time. For \code{roughOmegaWallFunction}, the test uses the
+16-cell grid of the RoughLog tutorial ($y_1^+ \approx 30$) and compares, at the last three output
 times, the value of $\omega$ in the first cell with
 Eqn.~\ref{eq:omega-roughlog} blended with the viscous value, computed
 from $k_1$; the relative difference is
